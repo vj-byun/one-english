@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f7fb">
 <title>영어 한마디</title>
-<meta name="claude:search" content="영어 한마디는 기초 영어 회화 412문장을 한 문장씩 익히는 학습 카드 앱입니다. 문장의 한글 발음과 뜻을 보고, 버튼을 눌러 영어 발음을 들으며 따라 말합니다. 밝은 화면의 카드형 플래시카드입니다.">
+<meta name="claude:search" content="영어 한마디는 기초 영어 회화 545문장을 한 문장씩 익히는 학습 카드 앱입니다. 문장의 한글 발음과 뜻을 보고, 버튼을 눌러 영어 발음을 들으며 따라 말합니다. 밝은 화면의 카드형 플래시카드입니다.">
 <style>
 :root{color-scheme:light;--ink:#172033;--muted:#687386;--line:#e4e8f0;--card:#fff;--accent:#315ee8}
 *{box-sizing:border-box}
@@ -39,6 +39,7 @@ dialog::backdrop{background:#17203366}
 .ipa{font-size:20px;margin-bottom:4px}
 .small{margin:4px 0 8px;font-size:12px}
 .small:empty{display:none}
+.concealed{visibility:hidden}
 button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
 .hint{text-align:center;margin-top:18px;line-height:1.6}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .12s,filter .12s}button:active{transform:scale(.98)}}
@@ -48,10 +49,10 @@ button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
 <main>
 <header>
   <div><h1>영어 한마디 🇺🇸</h1><div class="sub">매일 한 문장씩 즐겁게 영어 공부</div></div>
-  <div class="counter" id="counter">412문장</div>
+  <div class="counter" id="counter">545문장</div>
 </header>
 <section class="card" aria-live="polite">
-  <div class="tag" id="number">ENGLISH 001 / 412</div>
+  <div class="tag" id="number">ENGLISH 001 / 545</div>
   <div class="english" id="english">Hello.</div>
   <div class="pron" id="pronunciation">헬로우</div>
   <div class="hint">영어 단어를 누르면 뜻과 발음을 볼 수 있어요</div>
@@ -61,7 +62,11 @@ button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
   <button class="listen" id="listen" type="button">🔊 영어 발음 듣기</button>
 </section>
 <div class="actions">
-  <button id="prev" type="button" disabled>⬅ 이전 문장</button>
+  <button id="toggleEnglish" type="button">영어 숨기기</button>
+  <button id="toggleMeaning" type="button">뜻 숨기기</button>
+</div>
+<div class="actions">
+  <button id="prev" type="button">⬅ 이전 문장</button>
   <button id="next" type="button">다음 문장 ➜</button>
 </div>
 <p class="hint" id="status">영어 문장을 듣고 따라 해 보세요!</p>
@@ -492,7 +497,140 @@ const sentences = [
 ["Can I have another towel?","수건 하나 더 주시겠어요?","캔 아이 해브 어나더 타월"],
 ["Where is the tourist center?","관광 안내소가 어디예요?","웨어 이즈 더 투어리스트 쎈터"],
 ["The heater doesn't work.","난방기가 작동하지 않아요.","더 히터 더즌트 워크"],
-["Can I leave my bags here?","여기에 짐을 맡겨도 될까요?","캔 아이 리브 마이 백즈 히어"]
+["Can I leave my bags here?","여기에 짐을 맡겨도 될까요?","캔 아이 리브 마이 백즈 히어"],
+["Me too.","저도요.","미 투"],
+["I'm so grateful.","정말 감사해요.","아임 쏘 그레이트펄"],
+["Please forgive me.","용서해 주세요.","플리즈 퍼기브 미"],
+["Keep up the good work.","계속 잘해 주세요.","킵 업 더 굿 워크"],
+["I do the laundry.","저는 빨래를 해요.","아이 두 더 론드리"],
+["I have homework today.","오늘 숙제가 있어요.","아이 해브 홈워크 투데이"],
+["I work from home.","저는 집에서 일해요.","아이 워크 프럼 홈"],
+["Good to see you.","만나서 좋아요.","굿 투 씨 유"],
+["Bye for now.","이만 안녕.","바이 포 나우"],
+["Have a great evening.","좋은 저녁 보내세요.","해브 어 그레이트 이브닝"],
+["Say hi to Tom.","톰에게 안부 전해 주세요.","쎄이 하이 투 탐"],
+["I hope you're well.","잘 지내길 바라요.","아이 호우프 유어 웰"],
+["I feel dizzy.","어지러워요.","아이 필 디지"],
+["I'm upset.","속상해요.","아임 업쎗"],
+["I'm relieved.","안심이에요.","아임 릴리브드"],
+["I'm confused.","헷갈려요.","아임 컨퓨즈드"],
+["I'm embarrassed.","창피해요.","아임 임배러스트"],
+["I'm disappointed.","실망했어요.","아임 디써포인티드"],
+["I feel great.","기분이 아주 좋아요.","아이 필 그레이트"],
+["I'm exhausted.","완전히 지쳤어요.","아임 이그조스티드"],
+["I'm annoyed.","짜증 나요.","아임 어노이드"],
+["I'm curious.","궁금해요.","아임 큐리어스"],
+["I'm in a good mood.","기분이 좋아요.","아임 인 어 굿 무드"],
+["I'm vegetarian.","저는 채식해요.","아임 베지테리언"],
+["Can I have a fork?","포크 좀 주시겠어요?","캔 아이 해브 어 포크"],
+["Some napkins, please.","냅킨 좀 주세요.","썸 냅킨즈 플리즈"],
+["Is it spicy?","이거 매워요?","이즈 잇 스파이시"],
+["It smells good.","냄새가 좋아요.","잇 스멜즈 굿"],
+["I'm still hungry.","아직 배고파요.","아임 스틸 헝그리"],
+["Rice, please.","밥 주세요.","라이스 플리즈"],
+["No sugar, please.","설탕은 빼 주세요.","노 슈거 플리즈"],
+["Can we order now?","지금 주문해도 될까요?","캔 위 오더 나우"],
+["It's my treat.","제가 살게요.","잇츠 마이 트릿"],
+["Where can I pay?","계산은 어디서 해요?","웨어 캔 아이 페이"],
+["Is this on sale?","이거 할인 중인가요?","이즈 디스 온 쎄일"],
+["It's too small.","너무 작아요.","잇츠 투 스몰"],
+["Do you have a larger size?","더 큰 사이즈 있나요?","두 유 해브 어 라저 싸이즈"],
+["I'd like to return this.","이거 반품하고 싶어요.","아이드 라이크 투 리턴 디스"],
+["Can I exchange this?","이거 교환할 수 있나요?","캔 아이 익스체인지 디스"],
+["How much are these?","이것들은 얼마예요?","하우 머치 아 디즈"],
+["That's a good price.","가격이 괜찮네요.","댓츠 어 굿 프라이스"],
+["Please wrap it.","포장해 주세요. (선물 포장)","플리즈 랩 잇"],
+["I don't need a bag.","봉투는 필요 없어요.","아이 돈 니드 어 백"],
+["I like dancing.","저는 춤추기를 좋아해요.","아이 라이크 댄씽"],
+["I enjoy swimming.","저는 수영을 즐겨요.","아이 인조이 스위밍"],
+["I can ride a bike.","저는 자전거를 탈 수 있어요.","아이 캔 라이드 어 바이크"],
+["Do you play games?","게임 하세요?","두 유 플레이 게임즈"],
+["I often watch movies.","저는 영화를 자주 봐요.","아이 오픈 워치 무비즈"],
+["I like drawing pictures.","저는 그림 그리기를 좋아해요.","아이 라이크 드로잉 픽처즈"],
+["I want to go camping.","캠핑 가고 싶어요.","아이 원트 투 고우 캠핑"],
+["I go fishing on weekends.","저는 주말에 낚시를 가요.","아이 고우 피싱 온 위켄즈"],
+["This song is nice.","이 노래 좋네요.","디스 쏭 이즈 나이스"],
+["I have a free day.","하루 쉬어요.","아이 해브 어 프리 데이"],
+["I'm looking for this address.","이 주소를 찾고 있어요.","아임 루킹 포 디스 어드레스"],
+["Go past the park.","공원을 지나가세요.","고우 패스트 더 파크"],
+["It's behind the school.","학교 뒤에 있어요.","잇츠 비하인드 더 스쿨"],
+["It's in front of the station.","역 앞에 있어요.","잇츠 인 프런트 어브 더 스테이션"],
+["Turn left at the corner.","모퉁이에서 왼쪽으로 도세요.","턴 레프트 앳 더 코너"],
+["Cross the street.","길을 건너세요.","크로스 더 스트리트"],
+["Is this the right way?","이 길이 맞나요?","이즈 디스 더 라이트 웨이"],
+["Where am I now?","여기가 어디예요?","웨어 앰 아이 나우"],
+["Is there a toilet here?","여기 화장실이 있나요?","이즈 데어 어 토일렛 히어"],
+["It's on the third floor.","3층에 있어요.","잇츠 온 더 써드 플로어"],
+["May I speak to Tom?","톰과 통화할 수 있을까요?","메이 아이 스피크 투 탐"],
+["This is Mina speaking.","저 미나예요. (전화에서)","디스 이즈 미나 스피킹"],
+["He's not here now.","그는 지금 없어요.","히즈 낫 히어 나우"],
+["I'll call back.","다시 전화할게요.","아일 콜 백"],
+["Text me later.","나중에 문자 주세요.","텍스트 미 레이터"],
+["My screen is broken.","화면이 깨졌어요.","마이 스크린 이즈 브로컨"],
+["Where can I charge it?","어디서 충전할 수 있어요?","웨어 캔 아이 차지 잇"],
+["I can't log in.","로그인이 안 돼요.","아이 캔트 로그 인"],
+["Check your email.","이메일을 확인해 보세요.","체크 유어 이메일"],
+["The call dropped.","전화가 끊겼어요.","더 콜 드랍트"],
+["I was born in Busan.","저는 부산에서 태어났어요.","아이 워즈 본 인 부산"],
+["I'm an office worker.","저는 회사원이에요.","아임 언 오피스 워커"],
+["I have a dog.","저는 개를 키워요.","아이 해브 어 도그"],
+["I'm a homemaker.","저는 주부예요.","아임 어 홈메이커"],
+["I'm retired.","저는 은퇴했어요.","아임 리타이어드"],
+["I speak a little English.","영어를 조금 해요.","아이 스피크 어 리틀 잉글리시"],
+["My birthday is in May.","제 생일은 5월이에요.","마이 버쓰데이 이즈 인 메이"],
+["I have one son.","저는 아들이 하나 있어요.","아이 해브 원 썬"],
+["I have a daughter.","저는 딸이 있어요.","아이 해브 어 도터"],
+["Here is my address.","이게 제 주소예요.","히어 이즈 마이 어드레스"],
+["I need a doctor.","의사가 필요해요.","아이 니드 어 닥터"],
+["Please help him.","그를 도와주세요.","플리즈 헬프 힘"],
+["I can't find my key.","열쇠를 못 찾겠어요.","아이 캔트 파인드 마이 키"],
+["I'm locked out.","문이 잠겨 못 들어가요.","아임 락트 아웃"],
+["Watch out!","조심해요!","워치 아웃"],
+["Don't touch that.","그거 만지지 마세요.","돈 터치 댓"],
+["There was an accident.","사고가 났어요.","데어 워즈 언 액씨던트"],
+["I need your help.","당신의 도움이 필요해요.","아이 니드 유어 헬프"],
+["Can anyone speak Korean?","한국어 하는 분 있나요?","캔 애니원 스피크 코리언"],
+["Please hurry.","서둘러 주세요.","플리즈 허리"],
+["It's rainy today.","오늘은 비가 와요.","잇츠 레이니 투데이"],
+["It's chilly.","쌀쌀해요.","잇츠 칠리"],
+["The weather is nice.","날씨가 좋아요.","더 웨더 이즈 나이스"],
+["I like fall.","저는 가을을 좋아해요.","아이 라이크 폴"],
+["It may rain tomorrow.","내일 비가 올 수도 있어요.","잇 메이 레인 투마로우"],
+["The wind is strong.","바람이 세요.","더 윈드 이즈 스트롱"],
+["The sun is out.","해가 났어요.","더 썬 이즈 아웃"],
+["It stopped raining.","비가 그쳤어요.","잇 스탑트 레이닝"],
+["What a lovely day!","날씨 정말 좋다!","왓 어 러블리 데이"],
+["Wear a warm coat.","따뜻한 코트를 입으세요.","웨어 어 웜 코트"],
+["Can I use this?","이거 써도 될까요?","캔 아이 유즈 디스"],
+["Can you hold this?","이것 좀 들어 주실래요?","캔 유 홀드 디스"],
+["Please sit down.","앉아 주세요.","플리즈 씻 다운"],
+["Help yourself.","마음껏 드세요.","헬프 유어셀프"],
+["Your home is lovely.","집이 정말 예뻐요.","유어 홈 이즈 러블리"],
+["May I use your restroom?","화장실을 써도 될까요?","메이 아이 유즈 유어 레스트룸"],
+["Can I have a minute?","잠깐 시간 좀 주실래요?","캔 아이 해브 어 미닛"],
+["Please keep quiet.","조용히 해 주세요.","플리즈 킵 콰이엇"],
+["Can you lend me a pen?","펜 좀 빌려주실래요?","캔 유 렌드 미 어 펜"],
+["Go ahead.","먼저 하세요.","고우 어헤드"],
+["I take the bus.","저는 버스를 타요.","아이 테이크 더 버스"],
+["Where is the ticket office?","매표소가 어디예요?","웨어 이즈 더 티켓 오피스"],
+["Can I get a map?","지도를 받을 수 있나요?","캔 아이 겟 어 맵"],
+["Does this train stop here?","이 열차는 여기 서나요?","더즈 디스 트레인 스탑 히어"],
+["The bus is late.","버스가 늦네요.","더 버스 이즈 레이트"],
+["Which platform is it?","몇 번 승강장이에요?","위치 플랫폼 이즈 잇"],
+["I got on the wrong bus.","버스를 잘못 탔어요.","아이 갓 온 더 렁 버스"],
+["Please drive carefully.","조심히 운전해 주세요.","플리즈 드라이브 케어펄리"],
+["How often does it come?","얼마나 자주 와요?","하우 오픈 더즈 잇 컴"],
+["Where can I rent a car?","차는 어디서 빌려요?","웨어 캔 아이 렌트 어 카"],
+["I have one suitcase.","여행 가방이 하나예요.","아이 해브 원 쑤트케이스"],
+["What time is boarding?","탑승은 몇 시예요?","왓 타임 이즈 보딩"],
+["My flight is delayed.","비행기가 지연됐어요.","마이 플라이트 이즈 딜레이드"],
+["I'm traveling alone.","혼자 여행 중이에요.","아임 트래블링 얼론"],
+["Do you have a room?","빈방 있나요?","두 유 해브 어 룸"],
+["How much per night?","1박에 얼마예요?","하우 머치 퍼 나이트"],
+["Where can I exchange money?","환전은 어디서 해요?","웨어 캔 아이 익스체인지 머니"],
+["I lost my ticket.","표를 잃어버렸어요.","아이 로스트 마이 티켓"],
+["The key doesn't work.","열쇠가 안 돼요.","더 키 더즌트 워크"],
+["We had a nice trip.","즐거운 여행이었어요.","위 해드 어 나이스 트립"]
 ];
 // 문장별 단어 정보: [한글 발음, 문장에 맞는 뜻] — 단어 순서대로
 const wordInfo = {"Hello.":[["헬로우","안녕하세요"]],
@@ -906,24 +1044,160 @@ const wordInfo = {"Hello.":[["헬로우","안녕하세요"]],
 "Can I have another towel?":[["캔","~해도 될까요"],["아이","내가"],["해브","받다"],["어나더","하나 더"],["타월","수건"]],
 "Where is the tourist center?":[["웨어","어디"],["이즈","~에 있다"],["더","그"],["투어리스트","관광객"],["쎈터","센터"]],
 "The heater doesn't work.":[["더","그"],["히터","난방기"],["더즌트","~하지 않다"],["워크","작동하다"]],
-"Can I leave my bags here?":[["캔","~해도 될까요"],["아이","내가"],["리브","두고 가다"],["마이","나의"],["백즈","가방들"],["히어","여기에"]]};
+"Can I leave my bags here?":[["캔","~해도 될까요"],["아이","내가"],["리브","두고 가다"],["마이","나의"],["백즈","가방들"],["히어","여기에"]],
+"Me too.":[["미","나"],["투","~도"]],
+"I'm so grateful.":[["아임","나는 ~이다"],["소우","정말"],["그레이트펄","감사하는"]],
+"Please forgive me.":[["플리즈","부디, ~해 주세요"],["퍼기브","용서하다"],["미","나를"]],
+"Keep up the good work.":[["킵","(keep up: 계속하다)"],["업","(keep up: 계속하다)"],["더","그"],["굿","좋은"],["워크","일"]],
+"I do the laundry.":[["아이","나는"],["두","하다"],["더","그"],["론드리","빨래"]],
+"I have homework today.":[["아이","나는"],["해브","가지고 있다"],["홈워크","숙제"],["투데이","오늘"]],
+"I work from home.":[["아이","나는"],["워크","일하다"],["프럼","~에서"],["홈","집"]],
+"Good to see you.":[["굿","좋은"],["투","~해서"],["씨","보다, 만나다"],["유","당신을"]],
+"Bye for now.":[["바이","안녕 (작별)"],["포","~은 (for now: 이만)"],["나우","지금"]],
+"Have a great evening.":[["해브","가지다, 보내다"],["어","하나의"],["그레이트","아주 좋은"],["이브닝","저녁"]],
+"Say hi to Tom.":[["쎄이","말하다, 전하다"],["하이","안부 인사"],["투","~에게"],["탐","톰 (사람 이름)"]],
+"I hope you're well.":[["아이","나는"],["호우프","바라다"],["유어","당신은 ~이다"],["웰","건강한, 잘 지내는"]],
+"I feel dizzy.":[["아이","나는"],["필","(몸 상태를) 느끼다"],["디지","어지러운"]],
+"I'm upset.":[["아임","나는 ~이다"],["업쎗","속상한"]],
+"I'm relieved.":[["아임","나는 ~이다"],["릴리브드","안심한"]],
+"I'm confused.":[["아임","나는 ~이다"],["컨퓨즈드","헷갈리는"]],
+"I'm embarrassed.":[["아임","나는 ~이다"],["임배러스트","창피한"]],
+"I'm disappointed.":[["아임","나는 ~이다"],["디써포인티드","실망한"]],
+"I feel great.":[["아이","나는"],["필","(기분을) 느끼다"],["그레이트","아주 좋은"]],
+"I'm exhausted.":[["아임","나는 ~이다"],["이그조스티드","몹시 지친"]],
+"I'm annoyed.":[["아임","나는 ~이다"],["어노이드","짜증 난"]],
+"I'm curious.":[["아임","나는 ~이다"],["큐리어스","궁금한"]],
+"I'm in a good mood.":[["아임","나는 ~이다"],["인","(in a good mood: 기분 좋은)"],["어","하나의"],["굿","좋은"],["무드","기분"]],
+"I'm vegetarian.":[["아임","나는 ~이다"],["베지테리언","채식주의자"]],
+"Can I have a fork?":[["캔","~해도 될까요"],["아이","내가"],["해브","받다"],["어","하나의"],["포크","포크"]],
+"Some napkins, please.":[["썸","약간의"],["냅킨즈","냅킨"],["플리즈","부디, 주세요"]],
+"Is it spicy?":[["이즈","~인가요"],["잇","그것은"],["스파이시","매운"]],
+"It smells good.":[["잇","그것은"],["스멜즈","냄새가 나다"],["굿","좋은"]],
+"I'm still hungry.":[["아임","나는 ~이다"],["스틸","아직"],["헝그리","배고픈"]],
+"Rice, please.":[["라이스","밥"],["플리즈","부디, 주세요"]],
+"No sugar, please.":[["노","없이, 빼고"],["슈거","설탕"],["플리즈","부디, ~해 주세요"]],
+"Can we order now?":[["캔","~해도 될까요"],["위","우리"],["오더","주문하다"],["나우","지금"]],
+"It's my treat.":[["잇츠","이번은 ~이다"],["마이","나의"],["트릿","한턱"]],
+"Where can I pay?":[["웨어","어디에서"],["캔","~할 수 있나요"],["아이","내가"],["페이","지불하다"]],
+"Is this on sale?":[["이즈","~인가요"],["디스","이것은"],["온","~ 중인 (on sale: 할인 중)"],["쎄일","판매"]],
+"It's too small.":[["잇츠","그것은 ~이다"],["투","너무"],["스몰","작은"]],
+"Do you have a larger size?":[["두","~하나요 (질문)"],["유","당신은"],["해브","가지고 있다"],["어","하나의"],["라저","더 큰"],["싸이즈","크기"]],
+"I'd like to return this.":[["아이드","나는 ~하고 싶다"],["라이크","원하다"],["투","~하는 것"],["리턴","반품하다"],["디스","이것을"]],
+"Can I exchange this?":[["캔","~할 수 있을까요"],["아이","내가"],["익스체인지","교환하다"],["디스","이것을"]],
+"How much are these?":[["하우","얼마나"],["머치","많이 (how much: 얼마)"],["아","~이다"],["디즈","이것들은"]],
+"That's a good price.":[["댓츠","그것은 ~이다"],["어","하나의"],["굿","좋은"],["프라이스","가격"]],
+"Please wrap it.":[["플리즈","부디, ~해 주세요"],["랩","포장하다"],["잇","그것을"]],
+"I don't need a bag.":[["아이","나는"],["돈","~하지 않다"],["니드","필요하다"],["어","하나의"],["백","봉투"]],
+"I like dancing.":[["아이","나는"],["라이크","좋아하다"],["댄씽","춤추기"]],
+"I enjoy swimming.":[["아이","나는"],["인조이","즐기다"],["스위밍","수영"]],
+"I can ride a bike.":[["아이","나는"],["캔","~할 수 있다"],["라이드","타다"],["어","하나의"],["바이크","자전거"]],
+"Do you play games?":[["두","~하나요 (질문)"],["유","당신은"],["플레이","(게임을) 하다"],["게임즈","게임"]],
+"I often watch movies.":[["아이","나는"],["오픈","자주"],["워치","보다"],["무비즈","영화들"]],
+"I like drawing pictures.":[["아이","나는"],["라이크","좋아하다"],["드로잉","그리기"],["픽처즈","그림들"]],
+"I want to go camping.":[["아이","나는"],["원트","원하다"],["투","~하는 것"],["고우","(go camping: 캠핑 가다)"],["캠핑","(go camping: 캠핑 가다)"]],
+"I go fishing on weekends.":[["아이","나는"],["고우","(go fishing: 낚시 가다)"],["피싱","(go fishing: 낚시 가다)"],["온","~에"],["위켄즈","주말"]],
+"This song is nice.":[["디스","이"],["쏭","노래"],["이즈","~이다"],["나이스","좋은"]],
+"I have a free day.":[["아이","나는"],["해브","가지고 있다"],["어","하나의"],["프리","한가한"],["데이","날"]],
+"I'm looking for this address.":[["아임","나는 ~이다"],["루킹","(look for: 찾다)"],["포","(look for: 찾다)"],["디스","이"],["어드레스","주소"]],
+"Go past the park.":[["고우","가다"],["패스트","~을 지나"],["더","그"],["파크","공원"]],
+"It's behind the school.":[["잇츠","그것은 ~에 있다"],["비하인드","~ 뒤에"],["더","그"],["스쿨","학교"]],
+"It's in front of the station.":[["잇츠","그것은 ~에 있다"],["인","(in front of: ~ 앞에)"],["프런트","(in front of: ~ 앞에)"],["어브","(in front of: ~ 앞에)"],["더","그"],["스테이션","역"]],
+"Turn left at the corner.":[["턴","돌다"],["레프트","왼쪽으로"],["앳","~에서"],["더","그"],["코너","모퉁이"]],
+"Cross the street.":[["크로스","건너다"],["더","그"],["스트리트","길"]],
+"Is this the right way?":[["이즈","~인가요"],["디스","이것은"],["더","그"],["라이트","맞는"],["웨이","길"]],
+"Where am I now?":[["웨어","어디에"],["앰","~있다"],["아이","내가"],["나우","지금"]],
+"Is there a toilet here?":[["이즈","~인가요"],["데어","(there is: ~이 있다)"],["어","하나의"],["토일렛","화장실"],["히어","여기에"]],
+"It's on the third floor.":[["잇츠","그것은 ~에 있다"],["온","~에"],["더","그"],["써드","세 번째"],["플로어","층"]],
+"May I speak to Tom?":[["메이","~해도 될까요"],["아이","제가"],["스피크","말하다, 통화하다"],["투","~와"],["탐","톰 (사람 이름)"]],
+"This is Mina speaking.":[["디스","이 사람은"],["이즈","~이다"],["미나","미나 (사람 이름)"],["스피킹","말하는 중"]],
+"He's not here now.":[["히즈","그는 ~이다"],["낫","~하지 않은"],["히어","여기에"],["나우","지금"]],
+"I'll call back.":[["아일","나는 ~하겠다"],["콜","전화하다"],["백","(call back: 다시 전화하다)"]],
+"Text me later.":[["텍스트","문자를 보내다"],["미","나에게"],["레이터","나중에"]],
+"My screen is broken.":[["마이","나의"],["스크린","화면"],["이즈","~이다"],["브로컨","깨진"]],
+"Where can I charge it?":[["웨어","어디에서"],["캔","~할 수 있나요"],["아이","내가"],["차지","충전하다"],["잇","그것을"]],
+"I can't log in.":[["아이","나는"],["캔트","~할 수 없다"],["로그","(log in: 로그인하다)"],["인","(log in: 로그인하다)"]],
+"Check your email.":[["체크","확인하다"],["유어","당신의"],["이메일","이메일"]],
+"The call dropped.":[["더","그"],["콜","통화"],["드랍트","끊겼다"]],
+"I was born in Busan.":[["아이","나는"],["워즈","~였다"],["본","태어난"],["인","~에서"],["부산","부산"]],
+"I'm an office worker.":[["아임","나는 ~이다"],["언","한 명의"],["오피스","사무실"],["워커","직원"]],
+"I have a dog.":[["아이","나는"],["해브","가지고 있다, 키우다"],["어","한 마리의"],["도그","개"]],
+"I'm a homemaker.":[["아임","나는 ~이다"],["어","한 명의"],["홈메이커","전업주부"]],
+"I'm retired.":[["아임","나는 ~이다"],["리타이어드","은퇴한"]],
+"I speak a little English.":[["아이","나는"],["스피크","말하다"],["어","하나의 (a little: 조금)"],["리틀","조금"],["잉글리시","영어"]],
+"My birthday is in May.":[["마이","나의"],["버쓰데이","생일"],["이즈","~이다"],["인","~에"],["메이","5월"]],
+"I have one son.":[["아이","나는"],["해브","가지고 있다"],["원","1, 한 명"],["썬","아들"]],
+"I have a daughter.":[["아이","나는"],["해브","가지고 있다"],["어","한 명의"],["도터","딸"]],
+"Here is my address.":[["히어","여기에"],["이즈","~있다"],["마이","나의"],["어드레스","주소"]],
+"I need a doctor.":[["아이","나는"],["니드","필요하다"],["어","한 명의"],["닥터","의사"]],
+"Please help him.":[["플리즈","부디, ~해 주세요"],["헬프","돕다"],["힘","그를"]],
+"I can't find my key.":[["아이","나는"],["캔트","~할 수 없다"],["파인드","찾다"],["마이","나의"],["키","열쇠"]],
+"I'm locked out.":[["아임","나는 ~이다"],["락트","(locked out: 잠겨 못 들어가는)"],["아웃","밖에"]],
+"Watch out!":[["워치","(watch out: 조심하다)"],["아웃","(watch out: 조심하다)"]],
+"Don't touch that.":[["돈","~하지 마세요"],["터치","만지다"],["댓","그것을"]],
+"There was an accident.":[["데어","(there was: ~이 있었다)"],["워즈","(there was: ~이 있었다)"],["언","하나의"],["액씨던트","사고"]],
+"I need your help.":[["아이","나는"],["니드","필요하다"],["유어","당신의"],["헬프","도움"]],
+"Can anyone speak Korean?":[["캔","~할 수 있나요"],["애니원","누군가"],["스피크","말하다"],["코리언","한국어"]],
+"Please hurry.":[["플리즈","부디, ~해 주세요"],["허리","서두르다"]],
+"It's rainy today.":[["잇츠","(날씨가) ~이다"],["레이니","비가 오는"],["투데이","오늘"]],
+"It's chilly.":[["잇츠","(날씨가) ~이다"],["칠리","쌀쌀한"]],
+"The weather is nice.":[["더","그"],["웨더","날씨"],["이즈","~이다"],["나이스","좋은"]],
+"I like fall.":[["아이","나는"],["라이크","좋아하다"],["폴","가을"]],
+"It may rain tomorrow.":[["잇","(날씨를 말할 때 쓰는 말)"],["메이","~일지도 모른다"],["레인","비가 오다"],["투마로우","내일"]],
+"The wind is strong.":[["더","그"],["윈드","바람"],["이즈","~이다"],["스트롱","강한"]],
+"The sun is out.":[["더","그"],["썬","해"],["이즈","~이다"],["아웃","나와 있는"]],
+"It stopped raining.":[["잇","(날씨를 말할 때 쓰는 말)"],["스탑트","멈췄다"],["레이닝","비 오는 것"]],
+"What a lovely day!":[["왓","정말 (감탄)"],["어","하나의"],["러블리","아주 좋은"],["데이","날"]],
+"Wear a warm coat.":[["웨어","입다"],["어","하나의"],["웜","따뜻한"],["코트","코트"]],
+"Can I use this?":[["캔","~해도 될까요"],["아이","내가"],["유즈","사용하다"],["디스","이것을"]],
+"Can you hold this?":[["캔","~해 주시겠어요"],["유","당신은"],["홀드","들다"],["디스","이것을"]],
+"Please sit down.":[["플리즈","부디, ~해 주세요"],["씻","(sit down: 앉다)"],["다운","(sit down: 앉다)"]],
+"Help yourself.":[["헬프","(help yourself: 마음껏 드세요)"],["유어셀프","당신 자신"]],
+"Your home is lovely.":[["유어","당신의"],["홈","집"],["이즈","~이다"],["러블리","예쁜"]],
+"May I use your restroom?":[["메이","~해도 될까요"],["아이","제가"],["유즈","사용하다"],["유어","당신의"],["레스트룸","화장실"]],
+"Can I have a minute?":[["캔","~해도 될까요"],["아이","내가"],["해브","가지다"],["어","하나의"],["미닛","분, 잠깐"]],
+"Please keep quiet.":[["플리즈","부디, ~해 주세요"],["킵","유지하다"],["콰이엇","조용한"]],
+"Can you lend me a pen?":[["캔","~해 주시겠어요"],["유","당신은"],["렌드","빌려주다"],["미","나에게"],["어","하나의"],["펜","펜"]],
+"Go ahead.":[["고우","(go ahead: 먼저 하세요)"],["어헤드","앞으로"]],
+"I take the bus.":[["아이","나는"],["테이크","타다"],["더","그"],["버스","버스"]],
+"Where is the ticket office?":[["웨어","어디"],["이즈","~에 있다"],["더","그"],["티켓","표"],["오피스","(ticket office: 매표소)"]],
+"Can I get a map?":[["캔","~할 수 있을까요"],["아이","내가"],["겟","받다"],["어","하나의"],["맵","지도"]],
+"Does this train stop here?":[["더즈","~하나요 (질문)"],["디스","이"],["트레인","열차"],["스탑","서다"],["히어","여기에"]],
+"The bus is late.":[["더","그"],["버스","버스"],["이즈","~이다"],["레이트","늦은"]],
+"Which platform is it?":[["위치","어느"],["플랫폼","승강장"],["이즈","~이다"],["잇","그것은"]],
+"I got on the wrong bus.":[["아이","나는"],["갓","(get on: 타다)"],["온","(get on: 타다)"],["더","그"],["렁","잘못된"],["버스","버스"]],
+"Please drive carefully.":[["플리즈","부디, ~해 주세요"],["드라이브","운전하다"],["케어펄리","조심해서"]],
+"How often does it come?":[["하우","얼마나"],["오픈","자주"],["더즈","(질문을 만드는 말)"],["잇","그것이"],["컴","오다"]],
+"Where can I rent a car?":[["웨어","어디에서"],["캔","~할 수 있나요"],["아이","내가"],["렌트","빌리다"],["어","한 대의"],["카","자동차"]],
+"I have one suitcase.":[["아이","나는"],["해브","가지고 있다"],["원","1, 하나"],["쑤트케이스","여행 가방"]],
+"What time is boarding?":[["왓","무엇, 몇"],["타임","시"],["이즈","~이다"],["보딩","탑승"]],
+"My flight is delayed.":[["마이","나의"],["플라이트","비행편"],["이즈","~이다"],["딜레이드","지연된"]],
+"I'm traveling alone.":[["아임","나는 ~이다"],["트래블링","여행하는 중"],["얼론","혼자"]],
+"Do you have a room?":[["두","~하나요 (질문)"],["유","당신은"],["해브","가지고 있다"],["어","하나의"],["룸","방"]],
+"How much per night?":[["하우","얼마나"],["머치","많이 (how much: 얼마)"],["퍼","~당"],["나이트","1박"]],
+"Where can I exchange money?":[["웨어","어디에서"],["캔","~할 수 있나요"],["아이","내가"],["익스체인지","교환하다"],["머니","돈"]],
+"I lost my ticket.":[["아이","나는"],["로스트","잃어버렸다"],["마이","나의"],["티켓","표"]],
+"The key doesn't work.":[["더","그"],["키","열쇠"],["더즌트","~하지 않다"],["워크","작동하다"]],
+"We had a nice trip.":[["위","우리는"],["해드","보냈다"],["어","하나의"],["나이스","즐거운"],["트립","여행"]]};
 // 단어별 미국식 발음기호 (ˈ 주강세, ˌ 약한 강세)
-const wordIpa = {"a":"ə / eɪ","afternoon":"ˌæftərˈnuːn","airport":"ˈerpɔːrt","am":"æm / əm","ambulance":"ˈæmbjələns","an":"ən / æn","and":"ænd / ənd","angry":"ˈæŋɡri","another":"əˈnʌðər","any":"ˈeni","appreciate":"əˈpriːʃieɪt","are":"ɑːr","ask":"æsk","at":"æt / ət","back":"bæk","bag":"bæɡ","bathroom":"ˈbæθruːm","be":"biː","been":"bɪn","bill":"bɪl","birthday":"ˈbɜːrθdeɪ","books":"bʊks","bored":"bɔːrd","breakfast":"ˈbrekfəst","brothers":"ˈbrʌðərz","bus":"bʌs","busy":"ˈbɪzi","call":"kɔːl","can":"kæn / kən","cards":"kɑːrdz","care":"ker","check":"tʃek","checkout":"ˈtʃekaʊt","cheer":"tʃɪr","christmas":"ˈkrɪsməs","cloudy":"ˈklaʊdi","coffee":"ˈkɔːfi","cold":"koʊld","color":"ˈkʌlər","come":"kʌm","congratulations":"kənˌɡrætʃəˈleɪʃənz","could":"kʊd","course":"kɔːrs","date":"deɪt","day":"deɪ","delicious":"dɪˈlɪʃəs","discount":"ˈdɪskaʊnt","do":"duː","does":"dʌz","doing":"ˈduːɪŋ","don't":"doʊnt","done":"dʌn","down":"daʊn","dreams":"driːmz","eat":"iːt","english":"ˈɪŋɡlɪʃ","enjoy":"ɪnˈdʒɔɪ","evening":"ˈiːvnɪŋ","excited":"ɪkˈsaɪtɪd","excuse":"ɪkˈskjuːz","expensive":"ɪkˈspensɪv","family":"ˈfæməli","far":"fɑːr","fault":"fɔːlt","favorite":"ˈfeɪvərɪt","feel":"fiːl","fever":"ˈfiːvər","fine":"faɪn","follow":"ˈfɑːloʊ","food":"fuːd","for":"fɔːr","friend":"frend","from":"frʌm","full":"fʊl","get":"ɡet","give":"ɡɪv","go":"ɡoʊ","going":"ˈɡoʊɪŋ","good":"ɡʊd","goodbye":"ˌɡʊdˈbaɪ","great":"ɡreɪt","happy":"ˈhæpi","have":"hæv","headache":"ˈhedeɪk","hello":"həˈloʊ","help":"help","here":"hɪr","hi":"haɪ","hobby":"ˈhɑːbi","home":"hoʊm","hospital":"ˈhɑːspɪtəl","hot":"hɑːt","how":"haʊ","how's":"haʊz","hungry":"ˈhʌŋɡri","hurts":"hɜːrts","i":"aɪ","i'd":"aɪd","i'll":"aɪl","i'm":"aɪm","in":"ɪn","included":"ɪnˈkluːdɪd","interesting":"ˈɪntrəstɪŋ","is":"ɪz","it":"ɪt","it's":"ɪts","job":"dʒɑːb","just":"dʒʌst","keep":"kiːp","kind":"kaɪnd","know":"noʊ","korea":"kəˈriːə","late":"leɪt","later":"ˈleɪtər","leave":"liːv","left":"left","let's":"lets","like":"laɪk","live":"lɪv","long":"lɔːŋ","looking":"ˈlʊkɪŋ","lost":"lɔːst","lot":"lɑːt","love":"lʌv","luck":"lʌk","make":"meɪk","may":"meɪ","me":"miː","mean":"miːn","medicine":"ˈmedɪsən","meet":"miːt","menu":"ˈmenjuː","merry":"ˈmeri","mind":"maɪnd","minute":"ˈmɪnɪt","miss":"mɪs","missed":"mɪst","monday":"ˈmʌndeɪ","more":"mɔːr","morning":"ˈmɔːrnɪŋ","much":"mʌtʃ","music":"ˈmjuːzɪk","my":"maɪ","name":"neɪm","near":"nɪr","need":"niːd","nervous":"ˈnɜːrvəs","never":"ˈnevər","new":"nuː","nice":"naɪs","night":"naɪt","no":"noʊ","not":"nɑːt","of":"ʌv / əv","okay":"ˌoʊˈkeɪ","old":"oʊld","on":"ɑːn","one":"wʌn","or":"ɔːr","order":"ˈɔːrdər","passport":"ˈpæspɔːrt","pharmacy":"ˈfɑːrməsi","picture":"ˈpɪktʃər","please":"pliːz","pleasure":"ˈpleʒər","police":"pəˈliːs","problem":"ˈprɑːbləm","proud":"praʊd","question":"ˈkwestʃən","raining":"ˈreɪnɪŋ","reading":"ˈriːdɪŋ","ready":"ˈredi","really":"ˈriːəli","receipt":"rɪˈsiːt","recommend":"ˌrekəˈmend","refill":"ˈriːfɪl","refund":"ˈriːfʌnd","reservation":"ˌrezərˈveɪʃən","right":"raɪt","sad":"sæd","safe":"seɪf","say":"seɪ","seat":"siːt","see":"siː","seoul":"soʊl","should":"ʃʊd","sisters":"ˈsɪstərz","size":"saɪz","sleepy":"ˈsliːpi","slowly":"ˈsloʊli","smaller":"ˈsmɔːlər","snowing":"ˈsnoʊɪŋ","so":"soʊ","some":"sʌm / səm","soon":"suːn","sorry":"ˈsɑːri","sounds":"saʊndz","speak":"spiːk","spicy":"ˈspaɪsi","station":"ˈsteɪʃən","stomach":"ˈstʌmək","stop":"stɑːp","straight":"streɪt","student":"ˈstuːdənt","studying":"ˈstʌdiɪŋ","sunny":"ˈsʌni","sure":"ʃʊr","sweet":"swiːt","table":"ˈteɪbəl","take":"teɪk","taxi":"ˈtæksi","tea":"tiː","thank":"θæŋk","thanks":"θæŋks","that":"ðæt","that's":"ðæts","the":"ðə / ði","there":"ðer","think":"θɪŋk","thirsty":"ˈθɜːrsti","this":"ðɪs","ticket":"ˈtɪkɪt","time":"taɪm","tired":"ˈtaɪərd","to":"tuː / tə","today":"təˈdeɪ","together":"təˈɡeðər","tom":"tɑːm","tomorrow":"təˈmɑːroʊ","too":"tuː","toothache":"ˈtuːθeɪk","touch":"tʌtʃ","trip":"trɪp","try":"traɪ","turn":"tɜːrn","two":"tuː","umbrella":"ʌmˈbrelə","understand":"ˌʌndərˈstænd","up":"ʌp","vacation":"veɪˈkeɪʃən","very":"ˈveri","wait":"weɪt","walking":"ˈwɔːkɪŋ","water":"ˈwɔːtər","weather":"ˈweðər","weekend":"ˈwiːkend","weekends":"ˈwiːkendz","welcome":"ˈwelkəm","well":"wel","what":"wʌt","what's":"wʌts","where":"wer","which":"wɪtʃ","windy":"ˈwɪndi","wonderful":"ˈwʌndərfəl","working":"ˈwɜːrkɪŋ","worried":"ˈwɜːrid","worry":"ˈwɜːri","would":"wʊd","write":"raɪt","year":"jɪr","yes":"jes","you":"juː","you're":"jʊr / jɔːr","your":"jʊr / jɔːr","yourself":"jʊrˈself","wake":"weɪk","early":"ˈɜːrli","seven":"ˈsevən","brush":"brʌʃ","teeth":"tiːθ","shower":"ˈʃaʊər","skip":"skɪp","work":"wɜːrk","school":"skuːl","subway":"ˈsʌbweɪ","finish":"ˈfɪnɪʃ","six":"sɪks","way":"weɪ","almost":"ˈɔːlmoʊst","still":"stɪl","cooking":"ˈkʊkɪŋ","dinner":"ˈdɪnər","washing":"ˈwɑːʃɪŋ","dishes":"ˈdɪʃɪz","cleaning":"ˈkliːnɪŋ","room":"ruːm","watching":"ˈwɑːtʃɪŋ","tv":"ˌtiːˈviː","taking":"ˈteɪkɪŋ","break":"breɪk","did":"dɪd","sleep":"sliːp","lunch":"lʌntʃ","yesterday":"ˈjestərdeɪ","was":"wʌz","had":"hæd","stayed":"steɪd","met":"met","watched":"wɑːtʃt","movie":"ˈmuːvi","forgot":"fərˈɡɑːt","password":"ˈpæswɜːrd","phone":"foʊn","battery":"ˈbætəri","low":"loʊ","borrow":"ˈbɑːroʊ","charger":"ˈtʃɑːrdʒər","send":"send","message":"ˈmesɪdʒ","text":"tekst","who's":"huːz","calling":"ˈkɔːlɪŋ","hold":"hoʊld","can't":"kænt","hear":"hɪr","louder":"ˈlaʊdər","wrong":"rɔːŋ","number":"ˈnʌmbər","internet":"ˈɪntərnet","slow":"sloʊ","doesn't":"ˈdʌzənt","fix":"fɪks","let":"let","meeting":"ˈmiːtɪŋ","started":"ˈstɑːrtɪd","agree":"əˈɡriː","with":"wɪð","idea":"aɪˈdiːə","depends":"dɪˈpendz","made":"meɪd","mistake":"mɪˈsteɪk","again":"əˈɡen","coming":"ˈkʌmɪŋ","bother":"ˈbɑːðər","sit":"sɪt","taken":"ˈteɪkən","open":"ˈoʊpən","window":"ˈwɪndoʊ","close":"kloʊz","door":"dɔːr","light":"laɪt","off":"ɔːf","careful":"ˈkerfəl","watch":"wɑːtʃ","step":"step","hurry":"ˈhɜːri","calm":"kɑːm","happened":"ˈhæpənd","better":"ˈbetər","now":"naʊ","rest":"rest","sore":"sɔːr","throat":"θroʊt","after":"ˈæftər","meals":"miːlz","drink":"drɪŋk","plenty":"ˈplenti","exercise":"ˈeksərsaɪz","every":"ˈevri","travel":"ˈtrævəl","learning":"ˈlɜːrnɪŋ","swim":"swɪm","play":"pleɪ","piano":"piˈænoʊ","soccer":"ˈsɑːkər","sundays":"ˈsʌndeɪz","season":"ˈsiːzən","spring":"sprɪŋ","flowers":"ˈflaʊərz","beautiful":"ˈbjuːtɪfəl","sky":"skaɪ","clear":"klɪr","getting":"ˈɡetɪŋ","dark":"dɑːrk","takes":"teɪks","ten":"ten","minutes":"ˈmɪnɪts","park":"pɑːrk","bank":"bæŋk","nearby":"ˌnɪrˈbaɪ","exchange":"ɪksˈtʃeɪndʒ","money":"ˈmʌni","big":"bɪɡ","next":"nekst","week":"wiːk","fun":"fʌn","look":"lʊk","forward":"ˈfɔːrwərd","meal":"miːl","free":"friː","when":"wen","shall":"ʃæl","we":"wiː","about":"əˈbaʊt","friday":"ˈfraɪdeɪ","change":"tʃeɪndʒ","cancel":"ˈkænsəl","doctor":"ˈdɑːktər","appointment":"əˈpɔɪntmənt","first":"fɜːrst","visit":"ˈvɪzɪt","fill":"fɪl","out":"aʊt","form":"fɔːrm","i've":"aɪv","sick":"sɪk","three":"θriː","days":"deɪz","hurt":"hɜːrt","start":"stɑːrt","cough":"kɔːf","deep":"diːp","breath":"breθ","prescription":"prɪˈskrɪpʃən","many":"ˈmeni","times":"taɪmz","before":"bɪˈfɔːr","allergic":"əˈlɜːrdʒɪk","penicillin":"ˌpenɪˈsɪlɪn","allergies":"ˈælərdʒiz","side":"saɪd","effects":"ɪˈfekts","will":"wɪl","surprised":"sərˈpraɪzd","scared":"skerd","lonely":"ˈloʊnli","glad":"ɡlæd","onions":"ˈʌnjənz","ice":"aɪs","salty":"ˈsɔːlti","fitting":"ˈfɪtɪŋ","black":"blæk","pay":"peɪ","cash":"kæʃ","fit":"fɪt","sports":"spɔːrts","often":"ˈɔːfən","hiking":"ˈhaɪkɪŋ","pictures":"ˈpɪktʃərz","guitar":"ɡɪˈtɑːr","exit":"ˈeksɪt","second":"ˈsekənd","floor":"flɔːr","show":"ʃoʊ","map":"mæp","across":"əˈkrɔːs","street":"striːt","use":"juːz","dead":"ded","wi-fi":"ˈwaɪfaɪ","line":"laɪn","twenty":"ˈtwenti","years":"jɪrz","married":"ˈmærid","single":"ˈsɪŋɡəl","korean":"kəˈriːən","children":"ˈtʃɪldrən","wallet":"ˈwɑːlɪt","someone":"ˈsʌmwʌn","stole":"stoʊl","anyone":"ˈeniwʌn","fire":"ˈfaɪər","emergency":"ɪˈmɜːrdʒənsi","warm":"wɔːrm","cool":"kuːl","foggy":"ˈfɑːɡi","freezing":"ˈfriːzɪŋ","humid":"ˈhjuːmɪd","summer":"ˈsʌmər","winter":"ˈwɪntər","small":"smɔːl","gift":"ɡɪft","shoes":"ʃuːz","inviting":"ɪnˈvaɪtɪŋ","pass":"pæs","salt":"sɔːlt","downtown":"ˌdaʊnˈtaʊn","fare":"fer","transfer":"trænsˈfɜːr","train":"treɪn","last":"læst","traffic":"ˈtræfɪk","bad":"bæd","trunk":"trʌŋk","round-trip":"ˌraʊndˈtrɪp","tonight":"təˈnaɪt","gate":"ɡeɪt","five":"faɪv","luggage":"ˈlʌɡɪdʒ","suitcase":"ˈsuːtkeɪs","missing":"ˈmɪsɪŋ","noisy":"ˈnɔɪzi","towel":"ˈtaʊəl","tourist":"ˈtʊrɪst","center":"ˈsentər","heater":"ˈhiːtər","bags":"bæɡz"};
+const wordIpa = {"a":"ə / eɪ","afternoon":"ˌæftərˈnuːn","airport":"ˈerpɔːrt","am":"æm / əm","ambulance":"ˈæmbjələns","an":"ən / æn","and":"ænd / ənd","angry":"ˈæŋɡri","another":"əˈnʌðər","any":"ˈeni","appreciate":"əˈpriːʃieɪt","are":"ɑːr","ask":"æsk","at":"æt / ət","back":"bæk","bag":"bæɡ","bathroom":"ˈbæθruːm","be":"biː","been":"bɪn","bill":"bɪl","birthday":"ˈbɜːrθdeɪ","books":"bʊks","bored":"bɔːrd","breakfast":"ˈbrekfəst","brothers":"ˈbrʌðərz","bus":"bʌs","busy":"ˈbɪzi","call":"kɔːl","can":"kæn / kən","cards":"kɑːrdz","care":"ker","check":"tʃek","checkout":"ˈtʃekaʊt","cheer":"tʃɪr","christmas":"ˈkrɪsməs","cloudy":"ˈklaʊdi","coffee":"ˈkɔːfi","cold":"koʊld","color":"ˈkʌlər","come":"kʌm","congratulations":"kənˌɡrætʃəˈleɪʃənz","could":"kʊd","course":"kɔːrs","date":"deɪt","day":"deɪ","delicious":"dɪˈlɪʃəs","discount":"ˈdɪskaʊnt","do":"duː","does":"dʌz","doing":"ˈduːɪŋ","don't":"doʊnt","done":"dʌn","down":"daʊn","dreams":"driːmz","eat":"iːt","english":"ˈɪŋɡlɪʃ","enjoy":"ɪnˈdʒɔɪ","evening":"ˈiːvnɪŋ","excited":"ɪkˈsaɪtɪd","excuse":"ɪkˈskjuːz","expensive":"ɪkˈspensɪv","family":"ˈfæməli","far":"fɑːr","fault":"fɔːlt","favorite":"ˈfeɪvərɪt","feel":"fiːl","fever":"ˈfiːvər","fine":"faɪn","follow":"ˈfɑːloʊ","food":"fuːd","for":"fɔːr","friend":"frend","from":"frʌm","full":"fʊl","get":"ɡet","give":"ɡɪv","go":"ɡoʊ","going":"ˈɡoʊɪŋ","good":"ɡʊd","goodbye":"ˌɡʊdˈbaɪ","great":"ɡreɪt","happy":"ˈhæpi","have":"hæv","headache":"ˈhedeɪk","hello":"həˈloʊ","help":"help","here":"hɪr","hi":"haɪ","hobby":"ˈhɑːbi","home":"hoʊm","hospital":"ˈhɑːspɪtəl","hot":"hɑːt","how":"haʊ","how's":"haʊz","hungry":"ˈhʌŋɡri","hurts":"hɜːrts","i":"aɪ","i'd":"aɪd","i'll":"aɪl","i'm":"aɪm","in":"ɪn","included":"ɪnˈkluːdɪd","interesting":"ˈɪntrəstɪŋ","is":"ɪz","it":"ɪt","it's":"ɪts","job":"dʒɑːb","just":"dʒʌst","keep":"kiːp","kind":"kaɪnd","know":"noʊ","korea":"kəˈriːə","late":"leɪt","later":"ˈleɪtər","leave":"liːv","left":"left","let's":"lets","like":"laɪk","live":"lɪv","long":"lɔːŋ","looking":"ˈlʊkɪŋ","lost":"lɔːst","lot":"lɑːt","love":"lʌv","luck":"lʌk","make":"meɪk","may":"meɪ","me":"miː","mean":"miːn","medicine":"ˈmedɪsən","meet":"miːt","menu":"ˈmenjuː","merry":"ˈmeri","mind":"maɪnd","minute":"ˈmɪnɪt","miss":"mɪs","missed":"mɪst","monday":"ˈmʌndeɪ","more":"mɔːr","morning":"ˈmɔːrnɪŋ","much":"mʌtʃ","music":"ˈmjuːzɪk","my":"maɪ","name":"neɪm","near":"nɪr","need":"niːd","nervous":"ˈnɜːrvəs","never":"ˈnevər","new":"nuː","nice":"naɪs","night":"naɪt","no":"noʊ","not":"nɑːt","of":"ʌv / əv","okay":"ˌoʊˈkeɪ","old":"oʊld","on":"ɑːn","one":"wʌn","or":"ɔːr","order":"ˈɔːrdər","passport":"ˈpæspɔːrt","pharmacy":"ˈfɑːrməsi","picture":"ˈpɪktʃər","please":"pliːz","pleasure":"ˈpleʒər","police":"pəˈliːs","problem":"ˈprɑːbləm","proud":"praʊd","question":"ˈkwestʃən","raining":"ˈreɪnɪŋ","reading":"ˈriːdɪŋ","ready":"ˈredi","really":"ˈriːəli","receipt":"rɪˈsiːt","recommend":"ˌrekəˈmend","refill":"ˈriːfɪl","refund":"ˈriːfʌnd","reservation":"ˌrezərˈveɪʃən","right":"raɪt","sad":"sæd","safe":"seɪf","say":"seɪ","seat":"siːt","see":"siː","seoul":"soʊl","should":"ʃʊd","sisters":"ˈsɪstərz","size":"saɪz","sleepy":"ˈsliːpi","slowly":"ˈsloʊli","smaller":"ˈsmɔːlər","snowing":"ˈsnoʊɪŋ","so":"soʊ","some":"sʌm / səm","soon":"suːn","sorry":"ˈsɑːri","sounds":"saʊndz","speak":"spiːk","spicy":"ˈspaɪsi","station":"ˈsteɪʃən","stomach":"ˈstʌmək","stop":"stɑːp","straight":"streɪt","student":"ˈstuːdənt","studying":"ˈstʌdiɪŋ","sunny":"ˈsʌni","sure":"ʃʊr","sweet":"swiːt","table":"ˈteɪbəl","take":"teɪk","taxi":"ˈtæksi","tea":"tiː","thank":"θæŋk","thanks":"θæŋks","that":"ðæt","that's":"ðæts","the":"ðə / ði","there":"ðer","think":"θɪŋk","thirsty":"ˈθɜːrsti","this":"ðɪs","ticket":"ˈtɪkɪt","time":"taɪm","tired":"ˈtaɪərd","to":"tuː / tə","today":"təˈdeɪ","together":"təˈɡeðər","tom":"tɑːm","tomorrow":"təˈmɑːroʊ","too":"tuː","toothache":"ˈtuːθeɪk","touch":"tʌtʃ","trip":"trɪp","try":"traɪ","turn":"tɜːrn","two":"tuː","umbrella":"ʌmˈbrelə","understand":"ˌʌndərˈstænd","up":"ʌp","vacation":"veɪˈkeɪʃən","very":"ˈveri","wait":"weɪt","walking":"ˈwɔːkɪŋ","water":"ˈwɔːtər","weather":"ˈweðər","weekend":"ˈwiːkend","weekends":"ˈwiːkendz","welcome":"ˈwelkəm","well":"wel","what":"wʌt","what's":"wʌts","where":"wer","which":"wɪtʃ","windy":"ˈwɪndi","wonderful":"ˈwʌndərfəl","working":"ˈwɜːrkɪŋ","worried":"ˈwɜːrid","worry":"ˈwɜːri","would":"wʊd","write":"raɪt","year":"jɪr","yes":"jes","you":"juː","you're":"jʊr / jɔːr","your":"jʊr / jɔːr","yourself":"jʊrˈself","wake":"weɪk","early":"ˈɜːrli","seven":"ˈsevən","brush":"brʌʃ","teeth":"tiːθ","shower":"ˈʃaʊər","skip":"skɪp","work":"wɜːrk","school":"skuːl","subway":"ˈsʌbweɪ","finish":"ˈfɪnɪʃ","six":"sɪks","way":"weɪ","almost":"ˈɔːlmoʊst","still":"stɪl","cooking":"ˈkʊkɪŋ","dinner":"ˈdɪnər","washing":"ˈwɑːʃɪŋ","dishes":"ˈdɪʃɪz","cleaning":"ˈkliːnɪŋ","room":"ruːm","watching":"ˈwɑːtʃɪŋ","tv":"ˌtiːˈviː","taking":"ˈteɪkɪŋ","break":"breɪk","did":"dɪd","sleep":"sliːp","lunch":"lʌntʃ","yesterday":"ˈjestərdeɪ","was":"wʌz","had":"hæd","stayed":"steɪd","met":"met","watched":"wɑːtʃt","movie":"ˈmuːvi","forgot":"fərˈɡɑːt","password":"ˈpæswɜːrd","phone":"foʊn","battery":"ˈbætəri","low":"loʊ","borrow":"ˈbɑːroʊ","charger":"ˈtʃɑːrdʒər","send":"send","message":"ˈmesɪdʒ","text":"tekst","who's":"huːz","calling":"ˈkɔːlɪŋ","hold":"hoʊld","can't":"kænt","hear":"hɪr","louder":"ˈlaʊdər","wrong":"rɔːŋ","number":"ˈnʌmbər","internet":"ˈɪntərnet","slow":"sloʊ","doesn't":"ˈdʌzənt","fix":"fɪks","let":"let","meeting":"ˈmiːtɪŋ","started":"ˈstɑːrtɪd","agree":"əˈɡriː","with":"wɪð","idea":"aɪˈdiːə","depends":"dɪˈpendz","made":"meɪd","mistake":"mɪˈsteɪk","again":"əˈɡen","coming":"ˈkʌmɪŋ","bother":"ˈbɑːðər","sit":"sɪt","taken":"ˈteɪkən","open":"ˈoʊpən","window":"ˈwɪndoʊ","close":"kloʊz","door":"dɔːr","light":"laɪt","off":"ɔːf","careful":"ˈkerfəl","watch":"wɑːtʃ","step":"step","hurry":"ˈhɜːri","calm":"kɑːm","happened":"ˈhæpənd","better":"ˈbetər","now":"naʊ","rest":"rest","sore":"sɔːr","throat":"θroʊt","after":"ˈæftər","meals":"miːlz","drink":"drɪŋk","plenty":"ˈplenti","exercise":"ˈeksərsaɪz","every":"ˈevri","travel":"ˈtrævəl","learning":"ˈlɜːrnɪŋ","swim":"swɪm","play":"pleɪ","piano":"piˈænoʊ","soccer":"ˈsɑːkər","sundays":"ˈsʌndeɪz","season":"ˈsiːzən","spring":"sprɪŋ","flowers":"ˈflaʊərz","beautiful":"ˈbjuːtɪfəl","sky":"skaɪ","clear":"klɪr","getting":"ˈɡetɪŋ","dark":"dɑːrk","takes":"teɪks","ten":"ten","minutes":"ˈmɪnɪts","park":"pɑːrk","bank":"bæŋk","nearby":"ˌnɪrˈbaɪ","exchange":"ɪksˈtʃeɪndʒ","money":"ˈmʌni","big":"bɪɡ","next":"nekst","week":"wiːk","fun":"fʌn","look":"lʊk","forward":"ˈfɔːrwərd","meal":"miːl","free":"friː","when":"wen","shall":"ʃæl","we":"wiː","about":"əˈbaʊt","friday":"ˈfraɪdeɪ","change":"tʃeɪndʒ","cancel":"ˈkænsəl","doctor":"ˈdɑːktər","appointment":"əˈpɔɪntmənt","first":"fɜːrst","visit":"ˈvɪzɪt","fill":"fɪl","out":"aʊt","form":"fɔːrm","i've":"aɪv","sick":"sɪk","three":"θriː","days":"deɪz","hurt":"hɜːrt","start":"stɑːrt","cough":"kɔːf","deep":"diːp","breath":"breθ","prescription":"prɪˈskrɪpʃən","many":"ˈmeni","times":"taɪmz","before":"bɪˈfɔːr","allergic":"əˈlɜːrdʒɪk","penicillin":"ˌpenɪˈsɪlɪn","allergies":"ˈælərdʒiz","side":"saɪd","effects":"ɪˈfekts","will":"wɪl","surprised":"sərˈpraɪzd","scared":"skerd","lonely":"ˈloʊnli","glad":"ɡlæd","onions":"ˈʌnjənz","ice":"aɪs","salty":"ˈsɔːlti","fitting":"ˈfɪtɪŋ","black":"blæk","pay":"peɪ","cash":"kæʃ","fit":"fɪt","sports":"spɔːrts","often":"ˈɔːfən","hiking":"ˈhaɪkɪŋ","pictures":"ˈpɪktʃərz","guitar":"ɡɪˈtɑːr","exit":"ˈeksɪt","second":"ˈsekənd","floor":"flɔːr","show":"ʃoʊ","map":"mæp","across":"əˈkrɔːs","street":"striːt","use":"juːz","dead":"ded","wi-fi":"ˈwaɪfaɪ","line":"laɪn","twenty":"ˈtwenti","years":"jɪrz","married":"ˈmærid","single":"ˈsɪŋɡəl","korean":"kəˈriːən","children":"ˈtʃɪldrən","wallet":"ˈwɑːlɪt","someone":"ˈsʌmwʌn","stole":"stoʊl","anyone":"ˈeniwʌn","fire":"ˈfaɪər","emergency":"ɪˈmɜːrdʒənsi","warm":"wɔːrm","cool":"kuːl","foggy":"ˈfɑːɡi","freezing":"ˈfriːzɪŋ","humid":"ˈhjuːmɪd","summer":"ˈsʌmər","winter":"ˈwɪntər","small":"smɔːl","gift":"ɡɪft","shoes":"ʃuːz","inviting":"ɪnˈvaɪtɪŋ","pass":"pæs","salt":"sɔːlt","downtown":"ˌdaʊnˈtaʊn","fare":"fer","transfer":"trænsˈfɜːr","train":"treɪn","last":"læst","traffic":"ˈtræfɪk","bad":"bæd","trunk":"trʌŋk","round-trip":"ˌraʊndˈtrɪp","tonight":"təˈnaɪt","gate":"ɡeɪt","five":"faɪv","luggage":"ˈlʌɡɪdʒ","suitcase":"ˈsuːtkeɪs","missing":"ˈmɪsɪŋ","noisy":"ˈnɔɪzi","towel":"ˈtaʊəl","tourist":"ˈtʊrɪst","center":"ˈsentər","heater":"ˈhiːtər","bags":"bæɡz","grateful":"ˈɡreɪtfəl","forgive":"fərˈɡɪv","laundry":"ˈlɔːndri","homework":"ˈhoʊmwɜːrk","bye":"baɪ","hope":"hoʊp","dizzy":"ˈdɪzi","upset":"ˌʌpˈset","relieved":"rɪˈliːvd","confused":"kənˈfjuːzd","embarrassed":"ɪmˈbærəst","disappointed":"ˌdɪsəˈpɔɪntɪd","exhausted":"ɪɡˈzɔːstɪd","annoyed":"əˈnɔɪd","curious":"ˈkjʊriəs","mood":"muːd","vegetarian":"ˌvedʒəˈteriən","fork":"fɔːrk","napkins":"ˈnæpkɪnz","smells":"smelz","rice":"raɪs","sugar":"ˈʃʊɡər","treat":"triːt","sale":"seɪl","larger":"ˈlɑːrdʒər","return":"rɪˈtɜːrn","these":"ðiːz","price":"praɪs","wrap":"ræp","dancing":"ˈdænsɪŋ","swimming":"ˈswɪmɪŋ","ride":"raɪd","bike":"baɪk","games":"ɡeɪmz","movies":"ˈmuːviz","drawing":"ˈdrɔːɪŋ","want":"wɑːnt","camping":"ˈkæmpɪŋ","fishing":"ˈfɪʃɪŋ","song":"sɔːŋ","address":"əˈdres","past":"pæst","behind":"bɪˈhaɪnd","front":"frʌnt","corner":"ˈkɔːrnər","cross":"krɔːs","toilet":"ˈtɔɪlət","third":"θɜːrd","mina":"ˈmiːnə","speaking":"ˈspiːkɪŋ","he's":"hiːz","screen":"skriːn","broken":"ˈbroʊkən","charge":"tʃɑːrdʒ","log":"lɔːɡ","email":"ˈiːmeɪl","dropped":"drɑːpt","born":"bɔːrn","busan":"ˈbuːsɑːn","office":"ˈɔːfɪs","worker":"ˈwɜːrkər","dog":"dɔːɡ","homemaker":"ˈhoʊmˌmeɪkər","retired":"rɪˈtaɪərd","little":"ˈlɪtəl","son":"sʌn","daughter":"ˈdɔːtər","him":"hɪm","find":"faɪnd","key":"kiː","locked":"lɑːkt","accident":"ˈæksɪdənt","rainy":"ˈreɪni","chilly":"ˈtʃɪli","fall":"fɔːl","rain":"reɪn","wind":"wɪnd","strong":"strɔːŋ","sun":"sʌn","stopped":"stɑːpt","lovely":"ˈlʌvli","wear":"wer","coat":"koʊt","restroom":"ˈrestruːm","quiet":"ˈkwaɪət","lend":"lend","pen":"pen","ahead":"əˈhed","platform":"ˈplætfɔːrm","got":"ɡɑːt","drive":"draɪv","carefully":"ˈkerfəli","rent":"rent","car":"kɑːr","boarding":"ˈbɔːrdɪŋ","flight":"flaɪt","delayed":"dɪˈleɪd","traveling":"ˈtrævəlɪŋ","alone":"əˈloʊn","per":"pɜːr"};
 let current = -1;
 let last = null;
-const previous = [];
 const $ = id => document.getElementById(id);
 function pickRandom(){
   let choices = sentences.map((_,i)=>i).filter(i=>i!==last);
   const choice = choices[Math.floor(Math.random()*choices.length)];
-  if(current>=0) previous.push(current);
   last = choice;
   current = choice;
   try { localStorage.setItem("englishOneLineLast", String(choice)); } catch(e) {}
   render();
 }
+function move(step){
+  current=(current+step+sentences.length)%sentences.length;
+  last=current;
+  try { localStorage.setItem("englishOneLineLast", String(current)); } catch(e) {}
+  render();
+}
 function render(){
-  $("prev").disabled=previous.length===0;
   const [english,meaning,pronunciation] = sentences[current];
   $("english").replaceChildren();
   english.split(" ").forEach((token,i)=>{
@@ -989,18 +1263,29 @@ function speak(){
 $("wordListen").addEventListener("click",()=>say(wordSpoken,$("wordStatus"),"단어 발음을 재생하고 있어요."));
 $("wordBox").addEventListener("close",stopSpeech);
 $("listen").addEventListener("click",speak);
+function setupToggle(buttonId,targetIds,name){
+  let hidden=false;
+  $(buttonId).addEventListener("click",()=>{
+    hidden=!hidden;
+    targetIds.forEach(id=>$(id).classList.toggle("concealed",hidden));
+    $(buttonId).textContent=`${name} ${hidden?"보기":"숨기기"}`;
+  });
+}
+setupToggle("toggleEnglish",["english","pronunciation"],"영어");
+setupToggle("toggleMeaning",["meaning"],"뜻");
 $("prev").addEventListener("click",()=>{
-  if(!previous.length) return;
   stopSpeech();
-  current=previous.pop();
-  last=current;
-  try { localStorage.setItem("englishOneLineLast", String(current)); } catch(e) {}
-  render();
-  $("status").textContent="이전 문장으로 돌아왔어요. 다시 따라 해 보세요!";
+  move(-1);
+  $("status").textContent="이전 문장이에요. 다시 따라 해 보세요!";
   speak();
 });
-$("next").addEventListener("click",()=>{stopSpeech();pickRandom();$("status").textContent="새로운 문장을 골랐어요. 소리 내어 읽어 보세요!";speak();});
-if(sentences.length!==412) console.error("문장 수 확인 필요:",sentences.length);
+$("next").addEventListener("click",()=>{
+  stopSpeech();
+  move(1);
+  $("status").textContent="다음 문장이에요. 소리 내어 읽어 보세요!";
+  speak();
+});
+if(sentences.length!==545) console.error("문장 수 확인 필요:",sentences.length);
 try{
   const saved=Number(localStorage.getItem("englishOneLineLast"));
   if(Number.isInteger(saved)&&saved>=0&&saved<sentences.length) last=saved;
