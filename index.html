@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f7fb">
+<title>영어 한마디</title>
+<meta name="claude:search" content="영어 한마디는 기초 영어 회화 200문장을 한 문장씩 익히는 학습 카드 앱입니다. 문장의 한글 발음과 뜻을 보고, 버튼을 눌러 영어 발음을 들으며 따라 말합니다. 밝은 화면의 카드형 플래시카드입니다.">
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#687386;--line:#e4e8f0;--card:#fff;--accent:#315ee8}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+main{width:min(100% - 28px,560px);margin:0 auto;padding:25px 0 35px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+h1{font-size:24px;margin:0;font-weight:850;letter-spacing:-.7px}
+.sub,.counter,.hint{color:var(--muted);font-size:13px}
+.sub{margin-top:4px}
+.counter{white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 19px 22px;text-align:center;box-shadow:0 8px 28px #1b2b4810}
+.tag{font-size:12px;letter-spacing:1.5px;color:var(--muted);font-weight:700}
+.english{font-size:clamp(31px,8vw,43px);font-weight:850;line-height:1.3;letter-spacing:-1px;overflow-wrap:anywhere;margin:24px 0 8px}
+.pron{font-size:20px;line-height:1.6;color:var(--muted)}
+.rule{height:1px;background:var(--line);margin:22px 0}
+.label{font-size:13px;color:var(--muted);font-weight:700}
+.meaning{font-size:22px;font-weight:750;line-height:1.5;margin-top:7px}
+button{font:inherit;cursor:pointer;border:0;border-radius:15px;padding:15px 13px;font-size:16px;font-weight:750}
+.listen{width:100%;margin-top:23px;background:var(--accent);color:white}
+.actions{display:flex;gap:11px;margin-top:14px}
+.actions button{flex:1;background:white;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
+.hint{text-align:center;margin-top:18px;line-height:1.6}
+@media(prefers-reduced-motion:no-preference){button{transition:transform .12s,filter .12s}button:active{transform:scale(.98)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>영어 한마디 🇺🇸</h1><div class="sub">매일 한 문장씩 즐겁게 영어 공부</div></div>
+  <div class="counter" id="counter">200문장</div>
+</header>
+<section class="card" aria-live="polite">
+  <div class="tag" id="number">ENGLISH 001 / 200</div>
+  <div class="english" id="english">Hello.</div>
+  <div class="pron" id="pronunciation">헬로우</div>
+  <div class="rule"></div>
+  <div class="label">한국어 뜻</div>
+  <div class="meaning" id="meaning">안녕하세요.</div>
+  <button class="listen" id="listen" type="button">🔊 영어 발음 듣기</button>
+</section>
+<div class="actions">
+  <button id="again" type="button">다시 듣기</button>
+  <button id="next" type="button">다음 문장 ➜</button>
+</div>
+<p class="hint" id="status">영어 문장을 듣고 소리 내어 따라 해 보세요!</p>
+</main>
+<script>
+"use strict";
+const sentences = [
+["Hello.","안녕하세요.","헬로우"],
+["Hi!","안녕!","하이"],
+["Good morning.","좋은 아침이에요.","굿 모닝"],
+["Good afternoon.","안녕하세요. (오후 인사)","굿 애프터눈"],
+["Good evening.","안녕하세요. (저녁 인사)","굿 이브닝"],
+["Good night.","안녕히 주무세요.","굿 나이트"],
+["Goodbye.","안녕히 가세요.","굿바이"],
+["See you later.","나중에 봐요.","씨 유 레이터"],
+["See you tomorrow.","내일 봐요.","씨 유 투마로우"],
+["Take care.","몸조심하세요.","테이크 케어"],
+["How are you?","어떻게 지내세요?","하우 아 유"],
+["I'm fine.","잘 지내요.","아임 파인"],
+["I'm good, thanks.","잘 지내요. 고마워요.","아임 굿 땡스"],
+["And you?","당신은요?","앤드 유"],
+["Nice to meet you.","만나서 반가워요.","나이스 투 밋 유"],
+["What's your name?","이름이 뭐예요?","왓츠 유어 네임"],
+["My name is Tom.","제 이름은 톰이에요.","마이 네임 이즈 탐"],
+["Where are you from?","어디 출신이세요?","웨어 아 유 프럼"],
+["I'm from Korea.","저는 한국에서 왔어요.","아임 프럼 코리아"],
+["How old are you?","몇 살이에요?","하우 올드 아 유"],
+["Thank you.","감사합니다.","땡큐"],
+["Thanks a lot.","정말 고마워요.","땡스 어 랏"],
+["You're welcome.","천만에요.","유어 웰컴"],
+["I'm sorry.","죄송해요.","아임 쏘리"],
+["No problem.","문제없어요.","노 프라블럼"],
+["Excuse me.","실례합니다.","익스큐즈 미"],
+["It's okay.","괜찮아요.","잇츠 오케이"],
+["Don't worry.","걱정하지 마세요.","돈 워리"],
+["That's great!","정말 좋네요!","댓츠 그레이트"],
+["Wonderful!","멋져요!","원더풀"],
+["Yes, please.","네, 부탁해요.","예스 플리즈"],
+["No, thank you.","아니요, 괜찮습니다.","노 땡큐"],
+["Of course.","물론이죠.","어브 코스"],
+["I don't know.","모르겠어요.","아이 돈 노우"],
+["I understand.","이해했어요.","아이 언더스탠드"],
+["I don't understand.","이해하지 못했어요.","아이 돈 언더스탠드"],
+["Please speak slowly.","천천히 말해 주세요.","플리즈 스피크 슬로울리"],
+["One more time, please.","한 번 더 말씀해 주세요.","원 모어 타임 플리즈"],
+["Can you help me?","저를 도와주실 수 있나요?","캔 유 헬프 미"],
+["What does this mean?","이것은 무슨 뜻인가요?","왓 더즈 디스 민"],
+["I am hungry.","배고파요.","아이 앰 헝그리"],
+["I am thirsty.","목말라요.","아이 앰 써스티"],
+["I'm tired.","피곤해요.","아임 타이어드"],
+["I'm happy.","행복해요.","아임 해피"],
+["I'm busy.","바빠요.","아임 비지"],
+["I'm ready.","준비됐어요.","아임 레디"],
+["Let's go.","가요.","렛츠 고우"],
+["Wait a minute.","잠깐만요.","웨잇 어 미닛"],
+["Come here, please.","이리 와 주세요.","컴 히어 플리즈"],
+["Follow me.","저를 따라오세요.","팔로우 미"],
+["What time is it?","몇 시예요?","왓 타임 이즈 잇"],
+["It's late.","늦었어요.","잇츠 레이트"],
+["Have a nice day.","좋은 하루 보내세요.","해브 어 나이스 데이"],
+["Have a good weekend.","좋은 주말 보내세요.","해브 어 굿 위켄드"],
+["What's the weather like?","날씨가 어때요?","왓츠 더 웨더 라이크"],
+["It's sunny today.","오늘은 화창해요.","잇츠 써니 투데이"],
+["It's raining.","비가 오고 있어요.","잇츠 레이닝"],
+["It's cold today.","오늘은 추워요.","잇츠 콜드 투데이"],
+["It's hot today.","오늘은 더워요.","잇츠 핫 투데이"],
+["Where is the bathroom?","화장실이 어디예요?","웨어 이즈 더 배스룸"],
+["Where is the station?","역이 어디예요?","웨어 이즈 더 스테이션"],
+["How much is this?","이거 얼마예요?","하우 머치 이즈 디스"],
+["It's too expensive.","너무 비싸요.","잇츠 투 익스펜시브"],
+["Can I have this?","이것을 주시겠어요?","캔 아이 해브 디스"],
+["I like this.","이것이 마음에 들어요.","아이 라이크 디스"],
+["I don't like it.","이것은 마음에 들지 않아요.","아이 돈 라이크 잇"],
+["Where are you going?","어디 가세요?","웨어 아 유 고잉"],
+["I'm going home.","집에 가고 있어요.","아임 고잉 홈"],
+["I'm lost.","길을 잃었어요.","아임 로스트"],
+["Turn left.","왼쪽으로 도세요.","턴 레프트"],
+["Turn right.","오른쪽으로 도세요.","턴 라이트"],
+["Go straight.","직진하세요.","고우 스트레이트"],
+["Stop here, please.","여기서 세워 주세요.","스탑 히어 플리즈"],
+["I need a taxi.","택시가 필요해요.","아이 니드 어 택시"],
+["I have a reservation.","예약했어요.","아이 해브 어 레저베이션"],
+["A table for two, please.","2인용 자리 부탁해요.","어 테이블 포 투 플리즈"],
+["Can I see the menu?","메뉴를 볼 수 있을까요?","캔 아이 씨 더 메뉴"],
+["I'd like some water.","물 좀 주세요.","아이드 라이크 썸 워터"],
+["This is delicious.","정말 맛있어요.","디스 이즈 딜리셔스"],
+["The bill, please.","계산서 주세요.","더 빌 플리즈"],
+["I'm just looking.","그냥 구경하고 있어요.","아임 저스트 루킹"],
+["Can I try it on?","입어 봐도 될까요?","캔 아이 트라이 잇 온"],
+["Do you take cards?","카드 결제 되나요?","두 유 테이크 카드즈"],
+["I need some help.","도움이 필요해요.","아이 니드 썸 헬프"],
+["Call the police.","경찰을 불러 주세요.","콜 더 폴리스"],
+["Call an ambulance.","구급차를 불러 주세요.","콜 언 앰뷸런스"],
+["I don't feel well.","몸이 좋지 않아요.","아이 돈 필 웰"],
+["I have a headache.","머리가 아파요.","아이 해브 어 헤데이크"],
+["Where is the hospital?","병원이 어디예요?","웨어 이즈 더 하스피털"],
+["What are you doing?","무엇을 하고 있어요?","왓 아 유 두잉"],
+["I'm working.","일하고 있어요.","아임 워킹"],
+["I'm studying English.","영어를 공부하고 있어요.","아이 스터디잉 잉글리시"],
+["I love music.","저는 음악을 좋아해요.","아이 러브 뮤직"],
+["Do you like coffee?","커피 좋아하세요?","두 유 라이크 커피"],
+["Would you like some tea?","차 좀 드실래요?","우드 유 라이크 썸 티"],
+["Let's eat together.","같이 식사해요.","렛츠 잇 투게더"],
+["That's interesting.","재미있네요.","댓츠 인터레스팅"],
+["Really?","정말요?","리얼리"],
+["Are you sure?","확실해요?","아 유 슈어"],
+["I think so.","저도 그렇게 생각해요.","아이 씽크 소우"],
+["How's it going?","잘 지내요?","하우즈 잇 고잉"],
+["Long time no see.","오랜만이에요.","롱 타임 노 씨"],
+["How have you been?","그동안 어떻게 지냈어요?","하우 해브 유 빈"],
+["Have a good one.","좋은 하루 보내요.","해브 어 굿 원"],
+["Sweet dreams.","좋은 꿈 꾸세요.","스윗 드림즈"],
+["Welcome!","환영해요!","웰컴"],
+["Please come in.","들어오세요.","플리즈 컴 인"],
+["Have a seat.","앉으세요.","해브 어 씻"],
+["Make yourself at home.","편하게 계세요.","메이크 유어셀프 앳 홈"],
+["Say hello to your family.","가족에게 안부 전해 주세요.","쎄이 헬로우 투 유어 패밀리"],
+["What do you do?","무슨 일 하세요?","왓 두 유 두"],
+["I'm a student.","저는 학생이에요.","아임 어 스튜던트"],
+["Where do you live?","어디에 사세요?","웨어 두 유 리브"],
+["I live in Seoul.","저는 서울에 살아요.","아이 리브 인 서울"],
+["Do you have any brothers or sisters?","형제자매가 있나요?","두 유 해브 애니 브라더즈 오어 씨스터즈"],
+["This is my friend.","이쪽은 제 친구예요.","디스 이즈 마이 프렌드"],
+["What's your hobby?","취미가 뭐예요?","왓츠 유어 하비"],
+["I like reading books.","저는 책 읽기를 좋아해요.","아이 라이크 리딩 북스"],
+["I enjoy walking.","저는 산책을 즐겨요.","아이 인조이 워킹"],
+["What's your favorite food?","좋아하는 음식이 뭐예요?","왓츠 유어 페이버릿 푸드"],
+["I appreciate it.","감사하게 생각해요.","아이 어프리쉬에이트 잇"],
+["That's very kind of you.","정말 친절하시네요.","댓츠 베리 카인드 어브 유"],
+["My pleasure.","도움이 되어 기뻐요.","마이 플레저"],
+["I'm sorry I'm late.","늦어서 죄송해요.","아임 쏘리 아임 레이트"],
+["It's my fault.","제 잘못이에요.","잇츠 마이 폴트"],
+["Never mind.","신경 쓰지 마세요.","네버 마인드"],
+["Take your time.","천천히 하세요.","테이크 유어 타임"],
+["Good luck!","행운을 빌어요!","굿 럭"],
+["Congratulations!","축하해요!","컨그래출레이션즈"],
+["Happy birthday!","생일 축하해요!","해피 버쓰데이"],
+["Happy New Year!","새해 복 많이 받으세요!","해피 뉴 이어"],
+["Merry Christmas!","메리 크리스마스!","메리 크리스마스"],
+["Well done.","잘했어요.","웰 던"],
+["Good job!","수고했어요!","굿 잡"],
+["You can do it.","당신은 할 수 있어요.","유 캔 두 잇"],
+["Don't give up.","포기하지 마세요.","돈 기브 업"],
+["I'm proud of you.","당신이 자랑스러워요.","아임 프라우드 어브 유"],
+["Cheer up.","기운 내세요.","치어 럽"],
+["I miss you.","보고 싶어요.","아이 미스 유"],
+["I love you.","사랑해요.","아이 러브 유"],
+["I'm excited.","신나요.","아임 익싸이티드"],
+["I'm bored.","심심해요.","아임 보어드"],
+["I'm sleepy.","졸려요.","아임 슬리피"],
+["I'm angry.","화났어요.","아임 앵그리"],
+["I'm sad.","슬퍼요.","아임 쌔드"],
+["I'm worried.","걱정돼요.","아임 워리드"],
+["I'm nervous.","긴장돼요.","아임 너버스"],
+["I'm full.","배불러요.","아임 풀"],
+["I have a cold.","감기에 걸렸어요.","아이 해브 어 콜드"],
+["I have a fever.","열이 있어요.","아이 해브 어 피버"],
+["My stomach hurts.","배가 아파요.","마이 스터먹 허츠"],
+["I have a toothache.","이가 아파요.","아이 해브 어 투쓰에이크"],
+["I need some medicine.","약이 필요해요.","아이 니드 썸 메디슨"],
+["Where is the pharmacy?","약국이 어디예요?","웨어 이즈 더 파머시"],
+["Get well soon.","빨리 나으세요.","겟 웰 쑨"],
+["What day is it today?","오늘 무슨 요일이에요?","왓 데이 이즈 잇 투데이"],
+["Today is Monday.","오늘은 월요일이에요.","투데이 이즈 먼데이"],
+["What's the date today?","오늘 며칠이에요?","왓츠 더 데이트 투데이"],
+["It's windy.","바람이 불어요.","잇츠 윈디"],
+["It's snowing.","눈이 오고 있어요.","잇츠 스노우잉"],
+["It's cloudy.","날이 흐려요.","잇츠 클라우디"],
+["Take an umbrella.","우산을 가져가세요.","테이크 언 엄브렐라"],
+["How do I get there?","거기에 어떻게 가요?","하우 두 아이 겟 데어"],
+["Is it far from here?","여기서 먼가요?","이즈 잇 파 프럼 히어"],
+["It's near here.","여기서 가까워요.","잇츠 니어 히어"],
+["Where is the bus stop?","버스 정류장이 어디예요?","웨어 이즈 더 버스 스탑"],
+["Which bus should I take?","어떤 버스를 타야 해요?","위치 버스 슈드 아이 테이크"],
+["One ticket, please.","표 한 장 주세요.","원 티켓 플리즈"],
+["What time does it leave?","몇 시에 출발해요?","왓 타임 더즈 잇 리브"],
+["I missed the bus.","버스를 놓쳤어요.","아이 미스트 더 버스"],
+["Please take me to the airport.","공항으로 가 주세요.","플리즈 테이크 미 투 디 에어포트"],
+["Here is my passport.","여기 제 여권이에요.","히어 이즈 마이 패스포트"],
+["I'm here on vacation.","휴가로 왔어요.","아임 히어 온 베이케이션"],
+["Check in, please.","체크인 부탁해요.","체크 인 플리즈"],
+["What time is checkout?","체크아웃은 몇 시예요?","왓 타임 이즈 체크아웃"],
+["Is breakfast included?","조식이 포함되어 있나요?","이즈 브렉퍼스트 인클루디드"],
+["Can you take a picture?","사진 좀 찍어 주시겠어요?","캔 유 테이크 어 픽처"],
+["I lost my bag.","가방을 잃어버렸어요.","아이 로스트 마이 백"],
+["May I take your order?","주문하시겠어요?","메이 아이 테이크 유어 오더"],
+["I'll have this one.","이걸로 할게요.","아일 해브 디스 원"],
+["What do you recommend?","무엇을 추천하세요?","왓 두 유 레커멘드"],
+["Not too spicy, please.","너무 맵지 않게 해 주세요.","낫 투 스파이시 플리즈"],
+["For here or to go?","드시고 가세요, 포장하세요?","포 히어 오어 투 고우"],
+["To go, please.","포장해 주세요.","투 고우 플리즈"],
+["Can I get a refill?","리필해 주시겠어요?","캔 아이 겟 어 리필"],
+["Do you have a smaller size?","더 작은 사이즈가 있나요?","두 유 해브 어 스몰러 싸이즈"],
+["Do you have another color?","다른 색상이 있나요?","두 유 해브 어나더 컬러"],
+["Can you give me a discount?","할인해 주실 수 있나요?","캔 유 기브 미 어 디스카운트"],
+["I'll take it.","이걸로 살게요.","아일 테이크 잇"],
+["Can I get a receipt?","영수증을 받을 수 있나요?","캔 아이 겟 어 리씻"],
+["Can I get a refund?","환불받을 수 있나요?","캔 아이 겟 어 리펀드"],
+["May I ask you a question?","질문 하나 해도 될까요?","메이 아이 애스크 유 어 퀘스천"],
+["How do you say this in English?","이건 영어로 어떻게 말해요?","하우 두 유 쎄이 디스 인 잉글리시"],
+["Could you write it down?","적어 주시겠어요?","쿠드 유 라이트 잇 다운"],
+["I'll call you later.","나중에 전화할게요.","아일 콜 유 레이터"],
+["Keep in touch.","계속 연락해요.","킵 인 터치"],
+["What does your family do on weekends?","가족은 주말에 뭘 해요?","왓 더즈 유어 패밀리 두 온 위켄즈"],
+["I'll be right back.","금방 돌아올게요.","아일 비 라이트 백"],
+["That sounds good.","좋은 생각이에요.","댓 싸운즈 굿"],
+["Have a safe trip.","조심해서 다녀오세요.","해브 어 쎄이프 트립"]
+];
+let current = -1;
+let last = null;
+const $ = id => document.getElementById(id);
+function pickRandom(){
+  let choices = sentences.map((_,i)=>i).filter(i=>i!==last);
+  const choice = choices[Math.floor(Math.random()*choices.length)];
+  last = choice;
+  current = choice;
+  try { localStorage.setItem("englishOneLineLast", String(choice)); } catch(e) {}
+  render();
+}
+function render(){
+  const [english,meaning,pronunciation] = sentences[current];
+  $("english").textContent=english;
+  $("meaning").textContent=meaning;
+  $("pronunciation").textContent=pronunciation;
+  $("number").textContent=`ENGLISH ${String(current+1).padStart(3,"0")} / ${sentences.length}`;
+  $("counter").textContent=`${sentences.length}문장`;
+}
+function speak(){
+  if(!("speechSynthesis" in window)){
+    $("status").textContent="이 브라우저에서는 음성 읽기를 지원하지 않습니다.";
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(sentences[current][0]);
+  utterance.lang="en-US";
+  utterance.rate=0.82;
+  utterance.pitch=1;
+  const voices=window.speechSynthesis.getVoices();
+  const voice=voices.find(v=>v.lang.toLowerCase()==="en-us") || voices.find(v=>v.lang.toLowerCase().startsWith("en"));
+  if(voice) utterance.voice=voice;
+  utterance.onstart=()=>{$("status").textContent="영어 발음을 재생하고 있어요. 따라 해 보세요!";};
+  utterance.onerror=(e)=>{if(e.error==="interrupted"||e.error==="canceled")return;$("status").textContent="음성 재생에 실패했습니다. 휴대폰의 음성 서비스를 확인해 주세요.";};
+  window.speechSynthesis.speak(utterance);
+}
+$("listen").addEventListener("click",speak);
+$("again").addEventListener("click",speak);
+$("next").addEventListener("click",()=>{window.speechSynthesis?.cancel();pickRandom();$("status").textContent="새로운 문장을 골랐어요. 소리 내어 읽어 보세요!";speak();});
+if(sentences.length!==200) console.error("문장 수 확인 필요:",sentences.length);
+try{
+  const saved=Number(localStorage.getItem("englishOneLineLast"));
+  if(Number.isInteger(saved)&&saved>=0&&saved<sentences.length) last=saved;
+}catch(e){}
+pickRandom();
+</script>
+</body>
+</html>
