@@ -1263,12 +1263,30 @@ function speak(){
 $("wordListen").addEventListener("click",()=>say(wordSpoken,$("wordStatus"),"단어 발음을 재생하고 있어요."));
 $("wordBox").addEventListener("close",stopSpeech);
 $("listen").addEventListener("click",speak);
+let audioContext;
+function playTick(){
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass) return;
+  audioContext??=new AudioContextClass();
+  audioContext.resume();
+  const now=audioContext.currentTime;
+  const tone=audioContext.createOscillator();
+  const volume=audioContext.createGain();
+  tone.type="triangle";
+  tone.frequency.value=1600;
+  volume.gain.setValueAtTime(0.25,now);
+  volume.gain.exponentialRampToValueAtTime(0.001,now+0.05);
+  tone.connect(volume).connect(audioContext.destination);
+  tone.start(now);
+  tone.stop(now+0.06);
+}
 function setupToggle(buttonId,targetIds,name){
   let hidden=false;
   $(buttonId).addEventListener("click",()=>{
     hidden=!hidden;
     targetIds.forEach(id=>$(id).classList.toggle("concealed",hidden));
     $(buttonId).textContent=`${name} ${hidden?"보기":"숨기기"}`;
+    playTick();
   });
 }
 setupToggle("toggleEnglish",["english","pronunciation"],"영어");
