@@ -28,6 +28,17 @@ button{font:inherit;cursor:pointer;border:0;border-radius:15px;padding:15px 13px
 .actions{display:flex;gap:11px;margin-top:14px}
 .actions button{flex:1;background:white;color:var(--ink);border:1px solid var(--line)}
 button:disabled{opacity:.4;cursor:default}
+.word{display:inline;padding:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;border-radius:8px}
+dialog{width:min(100% - 48px,340px);padding:0;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);text-align:center}
+dialog::backdrop{background:#17203366}
+.box{padding:26px 20px 20px;overflow-wrap:anywhere}
+.wordtext{font-size:30px;font-weight:850;margin-bottom:8px}
+.box .meaning{margin:14px 0 20px}
+.box button{width:100%;background:var(--accent);color:white}
+.box #wordClose{margin-top:10px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.ipa{font-size:20px;margin-bottom:4px}
+.small{margin:4px 0 8px;font-size:12px}
+.small:empty{display:none}
 button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
 .hint{text-align:center;margin-top:18px;line-height:1.6}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .12s,filter .12s}button:active{transform:scale(.98)}}
@@ -43,6 +54,7 @@ button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
   <div class="tag" id="number">ENGLISH 001 / 200</div>
   <div class="english" id="english">Hello.</div>
   <div class="pron" id="pronunciation">헬로우</div>
+  <div class="hint">영어 단어를 누르면 뜻과 발음을 볼 수 있어요</div>
   <div class="rule"></div>
   <div class="label">한국어 뜻</div>
   <div class="meaning" id="meaning">안녕하세요.</div>
@@ -52,9 +64,20 @@ button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
   <button id="prev" type="button" disabled>⬅ 이전 문장</button>
   <button id="next" type="button">다음 문장 ➜</button>
 </div>
-<p class="hint" id="status">영어 문장을 듣고 소리 내어 따라 해 보세요!</p>
+<p class="hint" id="status">영어 문장을 듣고 따라 해 보세요!</p>
 <p class="hint">※ 한글 발음은 실제 영어 발음과 완전히 같지 않으니 참고용으로만 보세요.</p>
 </main>
+<dialog id="wordBox" aria-labelledby="wordText">
+  <div class="box">
+    <div class="wordtext" id="wordText"></div>
+    <div class="ipa" id="wordIpa" lang="en"></div>
+    <div class="pron" id="wordPron"></div>
+    <div class="meaning" id="wordMeaning"></div>
+    <button id="wordListen" type="button">🔊 단어 발음 듣기</button>
+    <div class="hint small" id="wordStatus" role="status"></div>
+    <button id="wordClose" type="button">닫기</button>
+  </div>
+</dialog>
 <script>
 "use strict";
 const sentences = [
@@ -259,6 +282,209 @@ const sentences = [
 ["That sounds good.","좋은 생각이에요.","댓 싸운즈 굿"],
 ["Have a safe trip.","조심해서 다녀오세요.","해브 어 쎄이프 트립"]
 ];
+// 문장별 단어 정보: [한글 발음, 문장에 맞는 뜻] — 단어 순서대로
+const wordInfo = {"Hello.":[["헬로우","안녕하세요"]],
+"Hi!":[["하이","안녕"]],
+"Good morning.":[["굿","좋은"],["모닝","아침"]],
+"Good afternoon.":[["굿","좋은"],["애프터눈","오후"]],
+"Good evening.":[["굿","좋은"],["이브닝","저녁"]],
+"Good night.":[["굿","좋은"],["나이트","밤"]],
+"Goodbye.":[["굿바이","안녕히 가세요"]],
+"See you later.":[["씨","보다 (여기서는 '만나요')"],["유","당신을"],["레이터","나중에"]],
+"See you tomorrow.":[["씨","보다 (여기서는 '만나요')"],["유","당신을"],["투마로우","내일"]],
+"Take care.":[["테이크","하다 (take care: 몸조심하세요)"],["케어","조심, 돌봄"]],
+"How are you?":[["하우","어떻게"],["아","~이다, 지내다"],["유","당신은"]],
+"I'm fine.":[["아임","나는 ~이다"],["파인","잘 지내는"]],
+"I'm good, thanks.":[["아임","나는 ~이다"],["굿","좋은, 잘 지내는"],["땡스","고마워요"]],
+"And you?":[["앤드","그리고"],["유","당신은"]],
+"Nice to meet you.":[["나이스","반가운"],["투","~해서"],["밋","만나다"],["유","당신을"]],
+"What's your name?":[["왓츠","무엇 ~이에요"],["유어","당신의"],["네임","이름"]],
+"My name is Tom.":[["마이","나의"],["네임","이름"],["이즈","~이다"],["탐","톰 (사람 이름)"]],
+"Where are you from?":[["웨어","어디"],["아","~이다"],["유","당신은"],["프럼","~에서, ~ 출신"]],
+"I'm from Korea.":[["아임","나는 ~이다"],["프럼","~에서, ~ 출신"],["코리아","한국"]],
+"How old are you?":[["하우","얼마나"],["올드","나이 든, ~살인"],["아","~이다"],["유","당신은"]],
+"Thank you.":[["땡크","감사하다"],["유","당신에게"]],
+"Thanks a lot.":[["땡스","고마움"],["어","하나의 (a lot: 많이)"],["랏","많음"]],
+"You're welcome.":[["유어","당신은 ~이다"],["웰컴","환영받는 (천만에요)"]],
+"I'm sorry.":[["아임","나는 ~이다"],["쏘리","미안한"]],
+"No problem.":[["노","없는"],["프라블럼","문제"]],
+"Excuse me.":[["익스큐즈","용서하다, 봐 주다"],["미","나를"]],
+"It's okay.":[["잇츠","그것은 ~이다"],["오케이","괜찮은"]],
+"Don't worry.":[["돈","~하지 마세요"],["워리","걱정하다"]],
+"That's great!":[["댓츠","그것은 ~이다"],["그레이트","아주 좋은"]],
+"Wonderful!":[["원더풀","멋진, 훌륭한"]],
+"Yes, please.":[["예스","네"],["플리즈","부디, 부탁해요"]],
+"No, thank you.":[["노","아니요"],["땡크","감사하다"],["유","당신에게"]],
+"Of course.":[["어브","~의 (of course: 물론)"],["코스","당연한 흐름 (of course: 물론)"]],
+"I don't know.":[["아이","나는"],["돈","~하지 않다"],["노우","알다"]],
+"I understand.":[["아이","나는"],["언더스탠드","이해하다"]],
+"I don't understand.":[["아이","나는"],["돈","~하지 않다"],["언더스탠드","이해하다"]],
+"Please speak slowly.":[["플리즈","부디, ~해 주세요"],["스피크","말하다"],["슬로울리","천천히"]],
+"One more time, please.":[["원","하나의"],["모어","더"],["타임","번"],["플리즈","부디, 부탁해요"]],
+"Can you help me?":[["캔","~할 수 있나요"],["유","당신은"],["헬프","돕다"],["미","나를"]],
+"What does this mean?":[["왓","무엇"],["더즈","(질문을 만드는 말)"],["디스","이것은"],["민","뜻하다"]],
+"I am hungry.":[["아이","나는"],["앰","~이다"],["헝그리","배고픈"]],
+"I am thirsty.":[["아이","나는"],["앰","~이다"],["써스티","목마른"]],
+"I'm tired.":[["아임","나는 ~이다"],["타이어드","피곤한"]],
+"I'm happy.":[["아임","나는 ~이다"],["해피","행복한"]],
+"I'm busy.":[["아임","나는 ~이다"],["비지","바쁜"]],
+"I'm ready.":[["아임","나는 ~이다"],["레디","준비된"]],
+"Let's go.":[["렛츠","~합시다"],["고우","가다"]],
+"Wait a minute.":[["웨잇","기다리다"],["어","하나의"],["미닛","분, 잠깐"]],
+"Come here, please.":[["컴","오다"],["히어","여기로"],["플리즈","부디, ~해 주세요"]],
+"Follow me.":[["팔로우","따라오다"],["미","나를"]],
+"What time is it?":[["왓","무엇, 몇"],["타임","시"],["이즈","~이다"],["잇","(시간을 말할 때 쓰는 말)"]],
+"It's late.":[["잇츠","(시간이) ~이다"],["레이트","늦은"]],
+"Have a nice day.":[["해브","가지다, 보내다"],["어","하나의"],["나이스","좋은"],["데이","하루"]],
+"Have a good weekend.":[["해브","가지다, 보내다"],["어","하나의"],["굿","좋은"],["위켄드","주말"]],
+"What's the weather like?":[["왓츠","무엇 ~이에요"],["더","그"],["웨더","날씨"],["라이크","~ 같은"]],
+"It's sunny today.":[["잇츠","(날씨가) ~이다"],["써니","화창한"],["투데이","오늘"]],
+"It's raining.":[["잇츠","(날씨가) ~이다"],["레이닝","비가 오는 중"]],
+"It's cold today.":[["잇츠","(날씨가) ~이다"],["콜드","추운"],["투데이","오늘"]],
+"It's hot today.":[["잇츠","(날씨가) ~이다"],["핫","더운"],["투데이","오늘"]],
+"Where is the bathroom?":[["웨어","어디"],["이즈","~에 있다"],["더","그"],["배스룸","화장실"]],
+"Where is the station?":[["웨어","어디"],["이즈","~에 있다"],["더","그"],["스테이션","역"]],
+"How much is this?":[["하우","얼마나"],["머치","많이 (how much: 얼마)"],["이즈","~이다"],["디스","이것은"]],
+"It's too expensive.":[["잇츠","그것은 ~이다"],["투","너무"],["익스펜시브","비싼"]],
+"Can I have this?":[["캔","~해 주시겠어요"],["아이","내가"],["해브","가지다, 받다"],["디스","이것을"]],
+"I like this.":[["아이","나는"],["라이크","좋아하다"],["디스","이것을"]],
+"I don't like it.":[["아이","나는"],["돈","~하지 않다"],["라이크","좋아하다"],["잇","그것을"]],
+"Where are you going?":[["웨어","어디로"],["아","~이다"],["유","당신은"],["고잉","가는 중"]],
+"I'm going home.":[["아임","나는 ~이다"],["고잉","가는 중"],["홈","집으로"]],
+"I'm lost.":[["아임","나는 ~이다"],["로스트","길을 잃은"]],
+"Turn left.":[["턴","돌다"],["레프트","왼쪽으로"]],
+"Turn right.":[["턴","돌다"],["라이트","오른쪽으로"]],
+"Go straight.":[["고우","가다"],["스트레이트","똑바로"]],
+"Stop here, please.":[["스탑","멈추다, 세우다"],["히어","여기에서"],["플리즈","부디, ~해 주세요"]],
+"I need a taxi.":[["아이","나는"],["니드","필요하다"],["어","하나의"],["택시","택시"]],
+"I have a reservation.":[["아이","나는"],["해브","가지고 있다"],["어","하나의"],["레저베이션","예약"]],
+"A table for two, please.":[["어","하나의"],["테이블","식탁, 자리"],["포","~을 위한"],["투","두 명"],["플리즈","부디, 부탁해요"]],
+"Can I see the menu?":[["캔","~할 수 있을까요"],["아이","내가"],["씨","보다"],["더","그"],["메뉴","메뉴"]],
+"I'd like some water.":[["아이드","나는 ~하고 싶다"],["라이크","원하다 (I'd like: ~ 주세요)"],["썸","약간의"],["워터","물"]],
+"This is delicious.":[["디스","이것은"],["이즈","~이다"],["딜리셔스","아주 맛있는"]],
+"The bill, please.":[["더","그"],["빌","계산서"],["플리즈","부디, 주세요"]],
+"I'm just looking.":[["아임","나는 ~이다"],["저스트","그냥"],["루킹","구경하는 중"]],
+"Can I try it on?":[["캔","~해도 될까요"],["아이","내가"],["트라이","해 보다"],["잇","그것을"],["온","몸에 걸쳐 (try on: 입어 보다)"]],
+"Do you take cards?":[["두","~하나요 (질문)"],["유","당신은"],["테이크","받다"],["카드즈","신용·체크카드"]],
+"I need some help.":[["아이","나는"],["니드","필요하다"],["썸","약간의"],["헬프","도움"]],
+"Call the police.":[["콜","부르다"],["더","그"],["폴리스","경찰"]],
+"Call an ambulance.":[["콜","부르다"],["언","하나의"],["앰뷸런스","구급차"]],
+"I don't feel well.":[["아이","나는"],["돈","~하지 않다"],["필","(몸 상태를) 느끼다"],["웰","건강한, 좋은"]],
+"I have a headache.":[["아이","나는"],["해브","가지고 있다"],["어","하나의"],["헤데이크","두통"]],
+"Where is the hospital?":[["웨어","어디"],["이즈","~에 있다"],["더","그"],["하스피털","병원"]],
+"What are you doing?":[["왓","무엇"],["아","~이다 (하는 중)"],["유","당신은"],["두잉","하는 중"]],
+"I'm working.":[["아임","나는 ~이다"],["워킹","일하는 중"]],
+"I'm studying English.":[["아임","나는 ~이다"],["스터디잉","공부하는 중"],["잉글리시","영어"]],
+"I love music.":[["아이","나는"],["러브","아주 좋아하다"],["뮤직","음악"]],
+"Do you like coffee?":[["두","~하나요 (질문)"],["유","당신은"],["라이크","좋아하다"],["커피","커피"]],
+"Would you like some tea?":[["우드","~하시겠어요"],["유","당신은"],["라이크","원하다"],["썸","약간의"],["티","차 (마시는 차)"]],
+"Let's eat together.":[["렛츠","~합시다"],["잇","먹다, 식사하다"],["투게더","함께"]],
+"That's interesting.":[["댓츠","그것은 ~이다"],["인터레스팅","흥미로운, 재미있는"]],
+"Really?":[["리얼리","정말"]],
+"Are you sure?":[["아","~인가요"],["유","당신은"],["슈어","확신하는"]],
+"I think so.":[["아이","나는"],["씽크","생각하다"],["소우","그렇게"]],
+"How's it going?":[["하우즈","어떻게 ~이에요"],["잇","그것, 상황"],["고잉","(일이) 되어 가는"]],
+"Long time no see.":[["롱","긴"],["타임","시간"],["노","못 ~한 (no see: 못 봄)"],["씨","보다, 만나다"]],
+"How have you been?":[["하우","어떻게"],["해브","~해 왔다"],["유","당신은"],["빈","지내 온"]],
+"Have a good one.":[["해브","가지다, 보내다"],["어","하나의"],["굿","좋은"],["원","것, 시간 (여기서는 '하루')"]],
+"Sweet dreams.":[["스윗","달콤한, 좋은"],["드림즈","꿈"]],
+"Welcome!":[["웰컴","환영해요"]],
+"Please come in.":[["플리즈","부디, ~해 주세요"],["컴","오다"],["인","안으로"]],
+"Have a seat.":[["해브","가지다 (have a seat: 앉다)"],["어","하나의"],["씨트","자리"]],
+"Make yourself at home.":[["메이크","만들다, ~하게 하다"],["유어셀프","당신 자신을"],["앳","~에 있는 (at home: 편하게)"],["홈","집"]],
+"Say hello to your family.":[["쎄이","말하다, 전하다"],["헬로우","안부 인사"],["투","~에게"],["유어","당신의"],["패밀리","가족"]],
+"What do you do?":[["왓","무엇"],["두","(질문을 만드는 말)"],["유","당신은"],["두","(일을) 하다"]],
+"I'm a student.":[["아임","나는 ~이다"],["어","한 명의"],["스튜던트","학생"]],
+"Where do you live?":[["웨어","어디에"],["두","(질문을 만드는 말)"],["유","당신은"],["리브","살다"]],
+"I live in Seoul.":[["아이","나는"],["리브","살다"],["인","~에"],["서울","서울"]],
+"Do you have any brothers or sisters?":[["두","~하나요 (질문)"],["유","당신은"],["해브","가지고 있다"],["애니","어떤 (~라도)"],["브라더즈","남자 형제들"],["오어","또는"],["씨스터즈","여자 자매들"]],
+"This is my friend.":[["디스","이 사람은"],["이즈","~이다"],["마이","나의"],["프렌드","친구"]],
+"What's your hobby?":[["왓츠","무엇 ~이에요"],["유어","당신의"],["하비","취미"]],
+"I like reading books.":[["아이","나는"],["라이크","좋아하다"],["리딩","읽기"],["북스","책들"]],
+"I enjoy walking.":[["아이","나는"],["인조이","즐기다"],["워킹","걷기, 산책"]],
+"What's your favorite food?":[["왓츠","무엇 ~이에요"],["유어","당신의"],["페이버릿","가장 좋아하는"],["푸드","음식"]],
+"I appreciate it.":[["아이","나는"],["어프리쉬에이트","감사하게 여기다"],["잇","그것을"]],
+"That's very kind of you.":[["댓츠","그것은 ~이다"],["베리","매우"],["카인드","친절한"],["어브","~의, ~로서"],["유","당신"]],
+"My pleasure.":[["마이","나의"],["플레저","기쁨"]],
+"I'm sorry I'm late.":[["아임","나는 ~이다"],["쏘리","미안한"],["아임","나는 ~이다"],["레이트","늦은"]],
+"It's my fault.":[["잇츠","그것은 ~이다"],["마이","나의"],["폴트","잘못"]],
+"Never mind.":[["네버","절대 ~ 않다 (never mind: 신경 쓰지 마세요)"],["마인드","신경 쓰다"]],
+"Take your time.":[["테이크","(시간을) 쓰다, 들이다"],["유어","당신의"],["타임","시간"]],
+"Good luck!":[["굿","좋은"],["럭","운"]],
+"Congratulations!":[["컨그래출레이션즈","축하해요"]],
+"Happy birthday!":[["해피","행복한, 즐거운"],["버쓰데이","생일"]],
+"Happy New Year!":[["해피","행복한"],["뉴","새"],["이어","해"]],
+"Merry Christmas!":[["메리","즐거운"],["크리스마스","크리스마스"]],
+"Well done.":[["웰","잘"],["던","해낸"]],
+"Good job!":[["굿","잘한, 훌륭한"],["잡","일"]],
+"You can do it.":[["유","당신은"],["캔","~할 수 있다"],["두","하다"],["잇","그것을"]],
+"Don't give up.":[["돈","~하지 마세요"],["기브","주다 (give up: 포기하다)"],["업","완전히 (give up: 포기하다)"]],
+"I'm proud of you.":[["아임","나는 ~이다"],["프라우드","자랑스러운"],["어브","~에 대해"],["유","당신"]],
+"Cheer up.":[["치어","기운을 북돋우다"],["업","(cheer up: 기운 내다)"]],
+"I miss you.":[["아이","나는"],["미스","그리워하다"],["유","당신을"]],
+"I love you.":[["아이","나는"],["러브","사랑하다"],["유","당신을"]],
+"I'm excited.":[["아임","나는 ~이다"],["익싸이티드","신난"]],
+"I'm bored.":[["아임","나는 ~이다"],["보어드","지루한, 심심한"]],
+"I'm sleepy.":[["아임","나는 ~이다"],["슬리피","졸린"]],
+"I'm angry.":[["아임","나는 ~이다"],["앵그리","화난"]],
+"I'm sad.":[["아임","나는 ~이다"],["쌔드","슬픈"]],
+"I'm worried.":[["아임","나는 ~이다"],["워리드","걱정하는"]],
+"I'm nervous.":[["아임","나는 ~이다"],["너버스","긴장한"]],
+"I'm full.":[["아임","나는 ~이다"],["풀","배부른"]],
+"I have a cold.":[["아이","나는"],["해브","가지고 있다 (병에 걸리다)"],["어","하나의"],["콜드","감기"]],
+"I have a fever.":[["아이","나는"],["해브","가지고 있다 (증상이 있다)"],["어","하나의"],["피버","열"]],
+"My stomach hurts.":[["마이","나의"],["스터먹","배, 위"],["허츠","아프다"]],
+"I have a toothache.":[["아이","나는"],["해브","가지고 있다"],["어","하나의"],["투쓰에이크","치통"]],
+"I need some medicine.":[["아이","나는"],["니드","필요하다"],["썸","약간의"],["메디슨","약"]],
+"Where is the pharmacy?":[["웨어","어디"],["이즈","~에 있다"],["더","그"],["파머시","약국"]],
+"Get well soon.":[["겟","(상태가) 되다"],["웰","건강한 (get well: 낫다)"],["쑨","곧, 빨리"]],
+"What day is it today?":[["왓","무슨"],["데이","요일"],["이즈","~이다"],["잇","(날짜를 말할 때 쓰는 말)"],["투데이","오늘"]],
+"Today is Monday.":[["투데이","오늘은"],["이즈","~이다"],["먼데이","월요일"]],
+"What's the date today?":[["왓츠","무엇 ~이에요"],["더","그"],["데이트","날짜"],["투데이","오늘"]],
+"It's windy.":[["잇츠","(날씨가) ~이다"],["윈디","바람 부는"]],
+"It's snowing.":[["잇츠","(날씨가) ~이다"],["스노우잉","눈이 오는 중"]],
+"It's cloudy.":[["잇츠","(날씨가) ~이다"],["클라우디","흐린"]],
+"Take an umbrella.":[["테이크","가져가다"],["언","하나의"],["엄브렐라","우산"]],
+"How do I get there?":[["하우","어떻게"],["두","(질문을 만드는 말)"],["아이","내가"],["겟","도착하다"],["데어","거기에"]],
+"Is it far from here?":[["이즈","~인가요"],["잇","(거리를 말할 때 쓰는 말)"],["파","먼"],["프럼","~에서"],["히어","여기"]],
+"It's near here.":[["잇츠","그곳은 ~이다"],["니어","가까운"],["히어","여기에서"]],
+"Where is the bus stop?":[["웨어","어디"],["이즈","~에 있다"],["더","그"],["버스","버스"],["스탑","정류장"]],
+"Which bus should I take?":[["위치","어느"],["버스","버스"],["슈드","~해야 하다"],["아이","내가"],["테이크","타다"]],
+"One ticket, please.":[["원","하나의, 한 장"],["티켓","표"],["플리즈","부디, 주세요"]],
+"What time does it leave?":[["왓","무엇, 몇"],["타임","시"],["더즈","(질문을 만드는 말)"],["잇","그것이"],["리브","출발하다"]],
+"I missed the bus.":[["아이","나는"],["미스트","놓쳤다"],["더","그"],["버스","버스"]],
+"Please take me to the airport.":[["플리즈","부디, ~해 주세요"],["테이크","데려다주다"],["미","나를"],["투","~로"],["디","그"],["에어포트","공항"]],
+"Here is my passport.":[["히어","여기에"],["이즈","~있다"],["마이","나의"],["패스포트","여권"]],
+"I'm here on vacation.":[["아임","나는 ~이다"],["히어","여기에"],["온","~ 중인 (on vacation: 휴가 중)"],["베이케이션","휴가"]],
+"Check in, please.":[["체크","확인하다 (check in: 체크인)"],["인","안으로 (check in: 체크인)"],["플리즈","부디, 부탁해요"]],
+"What time is checkout?":[["왓","무엇, 몇"],["타임","시"],["이즈","~이다"],["체크아웃","체크아웃, 퇴실"]],
+"Is breakfast included?":[["이즈","~인가요"],["브렉퍼스트","아침 식사"],["인클루디드","포함된"]],
+"Can you take a picture?":[["캔","~해 주시겠어요"],["유","당신이"],["테이크","(사진을) 찍다"],["어","한 장의"],["픽처","사진"]],
+"I lost my bag.":[["아이","나는"],["로스트","잃어버렸다"],["마이","나의"],["백","가방"]],
+"May I take your order?":[["메이","~해도 될까요"],["아이","제가"],["테이크","받다"],["유어","당신의"],["오더","주문"]],
+"I'll have this one.":[["아일","나는 ~하겠다"],["해브","먹다, 가지다"],["디스","이"],["원","것"]],
+"What do you recommend?":[["왓","무엇"],["두","(질문을 만드는 말)"],["유","당신은"],["레커멘드","추천하다"]],
+"Not too spicy, please.":[["낫","~ 않게"],["투","너무"],["스파이시","매운"],["플리즈","부디, ~해 주세요"]],
+"For here or to go?":[["포","~용, ~을 위한"],["히어","여기 (for here: 매장에서)"],["오어","또는"],["투","~용 (to go: 포장)"],["고우","가져가기 (to go: 포장)"]],
+"To go, please.":[["투","~용 (to go: 포장)"],["고우","가져가기 (to go: 포장)"],["플리즈","부디, 부탁해요"]],
+"Can I get a refill?":[["캔","~할 수 있을까요"],["아이","내가"],["겟","받다"],["어","하나의"],["리필","다시 채움, 리필"]],
+"Do you have a smaller size?":[["두","~하나요 (질문)"],["유","당신은"],["해브","가지고 있다"],["어","하나의"],["스몰러","더 작은"],["싸이즈","크기"]],
+"Do you have another color?":[["두","~하나요 (질문)"],["유","당신은"],["해브","가지고 있다"],["어나더","또 다른"],["컬러","색상"]],
+"Can you give me a discount?":[["캔","~해 주실 수 있나요"],["유","당신은"],["기브","주다"],["미","나에게"],["어","하나의"],["디스카운트","할인"]],
+"I'll take it.":[["아일","나는 ~하겠다"],["테이크","가지다, 사다"],["잇","그것을"]],
+"Can I get a receipt?":[["캔","~할 수 있을까요"],["아이","내가"],["겟","받다"],["어","하나의"],["리씨트","영수증"]],
+"Can I get a refund?":[["캔","~할 수 있을까요"],["아이","내가"],["겟","받다"],["어","하나의"],["리펀드","환불"]],
+"May I ask you a question?":[["메이","~해도 될까요"],["아이","내가"],["애스크","묻다"],["유","당신에게"],["어","하나의"],["퀘스천","질문"]],
+"How do you say this in English?":[["하우","어떻게"],["두","(질문을 만드는 말)"],["유","당신은 (일반적인 사람)"],["쎄이","말하다"],["디스","이것을"],["인","~로"],["잉글리시","영어"]],
+"Could you write it down?":[["쿠드","~해 주시겠어요"],["유","당신이"],["라이트","쓰다, 적다"],["잇","그것을"],["다운","아래에 (write down: 적어 두다)"]],
+"I'll call you later.":[["아일","나는 ~하겠다"],["콜","전화하다"],["유","당신에게"],["레이터","나중에"]],
+"Keep in touch.":[["킵","계속 유지하다"],["인","~한 상태로"],["터치","연락"]],
+"What does your family do on weekends?":[["왓","무엇"],["더즈","(질문을 만드는 말)"],["유어","당신의"],["패밀리","가족"],["두","하다"],["온","~에 (on weekends: 주말에)"],["위켄즈","주말"]],
+"I'll be right back.":[["아일","나는 ~할 것이다"],["비","있다"],["라이트","곧 (right back: 금방 돌아옴)"],["백","돌아온"]],
+"That sounds good.":[["댓","그것"],["싸운즈","~하게 들리다"],["굿","좋은"]],
+"Have a safe trip.":[["해브","가지다, 보내다"],["어","하나의"],["쎄이프","안전한"],["트립","여행"]]};
+// 단어별 미국식 발음기호 (ˈ 주강세, ˌ 약한 강세)
+const wordIpa = {"a":"ə / eɪ","afternoon":"ˌæftərˈnuːn","airport":"ˈerpɔːrt","am":"æm / əm","ambulance":"ˈæmbjələns","an":"ən / æn","and":"ænd / ənd","angry":"ˈæŋɡri","another":"əˈnʌðər","any":"ˈeni","appreciate":"əˈpriːʃieɪt","are":"ɑːr","ask":"æsk","at":"æt / ət","back":"bæk","bag":"bæɡ","bathroom":"ˈbæθruːm","be":"biː","been":"bɪn","bill":"bɪl","birthday":"ˈbɜːrθdeɪ","books":"bʊks","bored":"bɔːrd","breakfast":"ˈbrekfəst","brothers":"ˈbrʌðərz","bus":"bʌs","busy":"ˈbɪzi","call":"kɔːl","can":"kæn / kən","cards":"kɑːrdz","care":"ker","check":"tʃek","checkout":"ˈtʃekaʊt","cheer":"tʃɪr","christmas":"ˈkrɪsməs","cloudy":"ˈklaʊdi","coffee":"ˈkɔːfi","cold":"koʊld","color":"ˈkʌlər","come":"kʌm","congratulations":"kənˌɡrætʃəˈleɪʃənz","could":"kʊd","course":"kɔːrs","date":"deɪt","day":"deɪ","delicious":"dɪˈlɪʃəs","discount":"ˈdɪskaʊnt","do":"duː","does":"dʌz","doing":"ˈduːɪŋ","don't":"doʊnt","done":"dʌn","down":"daʊn","dreams":"driːmz","eat":"iːt","english":"ˈɪŋɡlɪʃ","enjoy":"ɪnˈdʒɔɪ","evening":"ˈiːvnɪŋ","excited":"ɪkˈsaɪtɪd","excuse":"ɪkˈskjuːz","expensive":"ɪkˈspensɪv","family":"ˈfæməli","far":"fɑːr","fault":"fɔːlt","favorite":"ˈfeɪvərɪt","feel":"fiːl","fever":"ˈfiːvər","fine":"faɪn","follow":"ˈfɑːloʊ","food":"fuːd","for":"fɔːr","friend":"frend","from":"frʌm","full":"fʊl","get":"ɡet","give":"ɡɪv","go":"ɡoʊ","going":"ˈɡoʊɪŋ","good":"ɡʊd","goodbye":"ˌɡʊdˈbaɪ","great":"ɡreɪt","happy":"ˈhæpi","have":"hæv","headache":"ˈhedeɪk","hello":"həˈloʊ","help":"help","here":"hɪr","hi":"haɪ","hobby":"ˈhɑːbi","home":"hoʊm","hospital":"ˈhɑːspɪtəl","hot":"hɑːt","how":"haʊ","how's":"haʊz","hungry":"ˈhʌŋɡri","hurts":"hɜːrts","i":"aɪ","i'd":"aɪd","i'll":"aɪl","i'm":"aɪm","in":"ɪn","included":"ɪnˈkluːdɪd","interesting":"ˈɪntrəstɪŋ","is":"ɪz","it":"ɪt","it's":"ɪts","job":"dʒɑːb","just":"dʒʌst","keep":"kiːp","kind":"kaɪnd","know":"noʊ","korea":"kəˈriːə","late":"leɪt","later":"ˈleɪtər","leave":"liːv","left":"left","let's":"lets","like":"laɪk","live":"lɪv","long":"lɔːŋ","looking":"ˈlʊkɪŋ","lost":"lɔːst","lot":"lɑːt","love":"lʌv","luck":"lʌk","make":"meɪk","may":"meɪ","me":"miː","mean":"miːn","medicine":"ˈmedɪsən","meet":"miːt","menu":"ˈmenjuː","merry":"ˈmeri","mind":"maɪnd","minute":"ˈmɪnɪt","miss":"mɪs","missed":"mɪst","monday":"ˈmʌndeɪ","more":"mɔːr","morning":"ˈmɔːrnɪŋ","much":"mʌtʃ","music":"ˈmjuːzɪk","my":"maɪ","name":"neɪm","near":"nɪr","need":"niːd","nervous":"ˈnɜːrvəs","never":"ˈnevər","new":"nuː","nice":"naɪs","night":"naɪt","no":"noʊ","not":"nɑːt","of":"ʌv / əv","okay":"ˌoʊˈkeɪ","old":"oʊld","on":"ɑːn","one":"wʌn","or":"ɔːr","order":"ˈɔːrdər","passport":"ˈpæspɔːrt","pharmacy":"ˈfɑːrməsi","picture":"ˈpɪktʃər","please":"pliːz","pleasure":"ˈpleʒər","police":"pəˈliːs","problem":"ˈprɑːbləm","proud":"praʊd","question":"ˈkwestʃən","raining":"ˈreɪnɪŋ","reading":"ˈriːdɪŋ","ready":"ˈredi","really":"ˈriːəli","receipt":"rɪˈsiːt","recommend":"ˌrekəˈmend","refill":"ˈriːfɪl","refund":"ˈriːfʌnd","reservation":"ˌrezərˈveɪʃən","right":"raɪt","sad":"sæd","safe":"seɪf","say":"seɪ","seat":"siːt","see":"siː","seoul":"soʊl","should":"ʃʊd","sisters":"ˈsɪstərz","size":"saɪz","sleepy":"ˈsliːpi","slowly":"ˈsloʊli","smaller":"ˈsmɔːlər","snowing":"ˈsnoʊɪŋ","so":"soʊ","some":"sʌm / səm","soon":"suːn","sorry":"ˈsɑːri","sounds":"saʊndz","speak":"spiːk","spicy":"ˈspaɪsi","station":"ˈsteɪʃən","stomach":"ˈstʌmək","stop":"stɑːp","straight":"streɪt","student":"ˈstuːdənt","studying":"ˈstʌdiɪŋ","sunny":"ˈsʌni","sure":"ʃʊr","sweet":"swiːt","table":"ˈteɪbəl","take":"teɪk","taxi":"ˈtæksi","tea":"tiː","thank":"θæŋk","thanks":"θæŋks","that":"ðæt","that's":"ðæts","the":"ðə / ði","there":"ðer","think":"θɪŋk","thirsty":"ˈθɜːrsti","this":"ðɪs","ticket":"ˈtɪkɪt","time":"taɪm","tired":"ˈtaɪərd","to":"tuː / tə","today":"təˈdeɪ","together":"təˈɡeðər","tom":"tɑːm","tomorrow":"təˈmɑːroʊ","too":"tuː","toothache":"ˈtuːθeɪk","touch":"tʌtʃ","trip":"trɪp","try":"traɪ","turn":"tɜːrn","two":"tuː","umbrella":"ʌmˈbrelə","understand":"ˌʌndərˈstænd","up":"ʌp","vacation":"veɪˈkeɪʃən","very":"ˈveri","wait":"weɪt","walking":"ˈwɔːkɪŋ","water":"ˈwɔːtər","weather":"ˈweðər","weekend":"ˈwiːkend","weekends":"ˈwiːkendz","welcome":"ˈwelkəm","well":"wel","what":"wʌt","what's":"wʌts","where":"wer","which":"wɪtʃ","windy":"ˈwɪndi","wonderful":"ˈwʌndərfəl","working":"ˈwɜːrkɪŋ","worried":"ˈwɜːrid","worry":"ˈwɜːri","would":"wʊd","write":"raɪt","year":"jɪr","yes":"jes","you":"juː","you're":"jʊr / jɔːr","your":"jʊr / jɔːr","yourself":"jʊrˈself"};
 let current = -1;
 let last = null;
 const previous = [];
@@ -275,33 +501,73 @@ function pickRandom(){
 function render(){
   $("prev").disabled=previous.length===0;
   const [english,meaning,pronunciation] = sentences[current];
-  $("english").textContent=english;
+  $("english").replaceChildren();
+  english.split(" ").forEach((token,i)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="word";
+    button.textContent=token;
+    button.addEventListener("click",()=>showWord(token,wordInfo[english]?.[i]));
+    if(i) $("english").append(" ");
+    $("english").append(button);
+  });
   $("meaning").textContent=meaning;
   $("pronunciation").textContent=pronunciation;
   $("number").textContent=`ENGLISH ${String(current+1).padStart(3,"0")} / ${sentences.length}`;
   $("counter").textContent=`${sentences.length}문장`;
 }
-function speak(){
-  if(!("speechSynthesis" in window)){
-    $("status").textContent="이 브라우저에서는 음성 읽기를 지원하지 않습니다.";
-    return;
-  }
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(sentences[current][0]);
+function showWord(token,info){
+  $("wordText").textContent=token.replace(/[.,!?]/g,"");
+  $("wordPron").textContent=info?info[0]:"";
+  $("wordMeaning").textContent=info?info[1]:"단어 정보가 아직 없어요";
+  const key=$("wordText").textContent.toLowerCase();
+  const ipa=wordIpa[key];
+  $("wordIpa").textContent=ipa?`/${ipa}/`:"발음기호가 아직 없어요";
+  wordSpoken=$("wordText").textContent;
+  $("wordStatus").textContent=canSpeak()?"":NO_VOICE;
+  $("wordListen").disabled=!canSpeak();
+  $("wordBox").showModal();
+}
+$("wordClose").addEventListener("click",()=>$("wordBox").close());
+$("wordBox").addEventListener("click",e=>{if(e.target===$("wordBox")) $("wordBox").close();});
+const NO_VOICE="이 화면에서는 음성 읽기를 지원하지 않아요. 앱 파일이나 링크를 Chrome 또는 Safari에서 열어 주세요.";
+let wordSpoken="";
+let speechTimer;
+function canSpeak(){return "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;}
+function stopSpeech(){
+  clearTimeout(speechTimer);
+  window.speechSynthesis?.cancel();
+}
+function say(text,status,playingMessage){
+  if(!canSpeak()){status.textContent=NO_VOICE;return;}
+  const synth=window.speechSynthesis;
+  stopSpeech();
+  const utterance=new SpeechSynthesisUtterance(text);
   utterance.lang="en-US";
   utterance.rate=0.82;
   utterance.pitch=1;
-  const voices=window.speechSynthesis.getVoices();
-  const voice=voices.find(v=>v.lang.toLowerCase()==="en-us") || voices.find(v=>v.lang.toLowerCase().startsWith("en"));
+  const voices=synth.getVoices();
+  const voice=voices.find(v=>v.lang.toLowerCase().replace("_","-")==="en-us") || voices.find(v=>v.lang.toLowerCase().startsWith("en"));
   if(voice) utterance.voice=voice;
-  utterance.onstart=()=>{$("status").textContent="영어 발음을 재생하고 있어요. 따라 해 보세요!";};
-  utterance.onerror=(e)=>{if(e.error==="interrupted"||e.error==="canceled")return;$("status").textContent="음성 재생에 실패했습니다. 휴대폰의 음성 서비스를 확인해 주세요.";};
-  window.speechSynthesis.speak(utterance);
+  utterance.onstart=()=>{clearTimeout(speechTimer);status.textContent=playingMessage;};
+  utterance.onerror=(e)=>{
+    if(e.error==="interrupted"||e.error==="canceled") return;
+    clearTimeout(speechTimer);
+    status.textContent="음성 재생에 실패했어요. 휴대폰의 영어 음성 설정을 확인해 주세요.";
+  };
+  speechTimer=setTimeout(()=>{status.textContent="소리가 안 나면 미디어 볼륨을 확인하거나 Chrome·Safari에서 열어 주세요.";},3000);
+  synth.resume();
+  synth.speak(utterance);
 }
+function speak(){
+  say(sentences[current][0],$("status"),"영어 발음을 재생하고 있어요. 따라 해 보세요!");
+}
+$("wordListen").addEventListener("click",()=>say(wordSpoken,$("wordStatus"),"단어 발음을 재생하고 있어요."));
+$("wordBox").addEventListener("close",stopSpeech);
 $("listen").addEventListener("click",speak);
 $("prev").addEventListener("click",()=>{
   if(!previous.length) return;
-  window.speechSynthesis?.cancel();
+  stopSpeech();
   current=previous.pop();
   last=current;
   try { localStorage.setItem("englishOneLineLast", String(current)); } catch(e) {}
@@ -309,7 +575,7 @@ $("prev").addEventListener("click",()=>{
   $("status").textContent="이전 문장으로 돌아왔어요. 다시 따라 해 보세요!";
   speak();
 });
-$("next").addEventListener("click",()=>{window.speechSynthesis?.cancel();pickRandom();$("status").textContent="새로운 문장을 골랐어요. 소리 내어 읽어 보세요!";speak();});
+$("next").addEventListener("click",()=>{stopSpeech();pickRandom();$("status").textContent="새로운 문장을 골랐어요. 소리 내어 읽어 보세요!";speak();});
 if(sentences.length!==200) console.error("문장 수 확인 필요:",sentences.length);
 try{
   const saved=Number(localStorage.getItem("englishOneLineLast"));
