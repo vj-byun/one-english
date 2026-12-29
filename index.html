@@ -58,6 +58,31 @@ dialog::backdrop{background:#17203366}
 .explain li+li{margin-top:6px}
 .explain .example{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .explain .example strong{display:block}
+.calendar{width:min(100% - 24px,400px);max-height:88vh;max-height:88dvh;overflow:auto}
+.calbox{padding:18px 14px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.cal-title{font-size:19px;font-weight:850}
+.cal-head button{background:#e9e2fb;color:var(--ink);border:2px solid #9fc0f5;padding:8px 16px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-week{font-size:12px;color:var(--muted);font-weight:700;padding-bottom:2px}
+.cal-grid button{position:relative;min-width:0;height:42px;padding:0;border:2px solid transparent;border-radius:12px;background:none;color:var(--ink);font-size:15px;font-weight:600}
+.cal-grid button.studied{background:#d5f5ea;font-weight:850}
+.cal-grid button.studied::after{content:"";position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#426ee6}
+.cal-grid button.today{border-color:#9fc0f5}
+.cal-grid button[aria-pressed="true"]{border-color:#426ee6}
+.cal-day{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);text-align:left}
+.cal-day h3{margin:0 0 8px;font-size:15px}
+.cal-day p{margin:0;color:var(--muted);font-size:14px}
+.cal-day button{display:flex;gap:10px;width:100%;margin-top:7px;padding:11px 12px;background:var(--card);color:var(--ink);border:2px solid #9fc0f5;text-align:left;font-size:15px;overflow-wrap:anywhere}
+.cal-day button span:first-child{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
+.cal-close{width:100%;margin-top:14px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.review-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-8px 0 14px;padding:8px 8px 8px 14px;background:#d5f5ea;border:2px solid #9fc0f5;border-radius:18px;font-size:14px;font-weight:700}
+.review-bar[hidden]{display:none}
+.review-bar button{flex:none;background:var(--card);color:var(--ink);border:2px solid #9fc0f5;padding:9px 13px;font-size:14px}
+.cal-reset{width:100%;margin-top:14px;background:var(--card);color:#b3261e;border:2px solid #f0b8b4;font-size:15px}
+.confirm p{margin:0 0 18px;font-size:16px;line-height:1.7;word-break:keep-all}
+.confirm .actions button{border:2px solid #9fc0f5}
+.confirm .actions #resetOk{background:#b3261e;border-color:#b3261e;color:white}
 button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
 .hint{text-align:center;margin-top:18px;line-height:1.6}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .12s,filter .12s}button:active{transform:scale(.98)}}
@@ -80,6 +105,10 @@ button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
   <div><h1>영어 한마디 🇺🇸</h1><div class="sub">매일 한 문장씩 즐겁게 영어 공부</div></div>
   <div class="counter" id="counter">545문장</div>
 </header>
+<div class="review-bar" id="reviewBar" hidden>
+  <span id="reviewLabel" role="status"></span>
+  <button id="reviewEnd" type="button">복습 종료</button>
+</div>
 <section class="card" aria-live="polite">
   <div class="tag" id="number">ENGLISH 001 / 545</div>
   <div class="english" id="english">Hello.</div>
@@ -100,6 +129,7 @@ button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
 </div>
 <button class="explain-toggle" id="explainToggle" type="button" aria-expanded="false" aria-controls="explainBox">📖 문장 이해하기 ▼</button>
 <div class="explain" id="explainBox" hidden></div>
+<button class="explain-toggle" id="calendarOpen" type="button">📅 공부 기록</button>
 <p class="hint" id="status">영어 문장을 듣고 따라 해 보세요!</p>
 <p class="hint">※ 한글 발음은 실제 영어 발음과 완전히 같지 않으니 참고용으로만 보세요.</p>
 </main>
@@ -112,6 +142,30 @@ button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
     <button id="wordListen" type="button">🔊 단어 발음 듣기</button>
     <div class="hint small" id="wordStatus" role="status"></div>
     <button id="wordClose" type="button">닫기</button>
+  </div>
+</dialog>
+<dialog id="calendarBox" class="calendar" aria-labelledby="calendarHeading">
+  <div class="calbox">
+    <div class="wordtext" id="calendarHeading">공부 기록</div>
+    <div class="cal-head">
+      <button id="calPrev" type="button" aria-label="이전 달">◀</button>
+      <div class="cal-title" id="calTitle" aria-live="polite"></div>
+      <button id="calNext" type="button" aria-label="다음 달">▶</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-day" id="calDay" aria-live="polite"></div>
+    <div class="hint small" id="calStatus" role="status"></div>
+    <button class="cal-reset" id="resetOpen" type="button">공부 기록 초기화</button>
+    <button class="cal-close" id="calClose" type="button">닫기</button>
+  </div>
+</dialog>
+<dialog id="resetBox" class="confirm" aria-labelledby="resetText">
+  <div class="calbox">
+    <p id="resetText">이 기기에 저장된 모든 날짜의 공부 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없어요.</p>
+    <div class="actions">
+      <button id="resetCancel" type="button">취소</button>
+      <button id="resetOk" type="button">초기화</button>
+    </div>
   </div>
 </dialog>
 <script>
@@ -431,7 +485,7 @@ const sentences = [
 ["Can I make an appointment?","예약할 수 있을까요?","캔 아이 메이크 언 어포인트먼트"],
 ["It's my first visit.","처음 방문했어요.","잇츠 마이 퍼스트 비짓"],
 ["Please fill out this form.","이 서류를 작성해 주세요.","플리즈 필 아웃 디스 폼"],
-["It started yesterday.","어제부터 시작됐어요.","잇 스타티드 예스터데이"],
+["It started yesterday.","어제 시작됐어요.","잇 스타티드 예스터데이"],
 ["I've been sick for three days.","3일째 아파요.","아이브 빈 씩 포 쓰리 데이즈"],
 ["Where does it hurt?","어디가 아프세요?","웨어 더즈 잇 허트"],
 ["When did it start?","언제 시작됐나요?","웬 디드 잇 스타트"],
@@ -1277,7 +1331,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "It's too expensive.":["‘too’는 ‘너무’라서 곤란하다는 느낌이에요.","‘expensive’는 ‘비싼’이에요.","It's too big.","너무 커요."],
 "Can I have this?":["‘Can I have ~?’는 ‘~ 주시겠어요?’예요.","가게나 식당에서 아주 자주 써요.","Can I have some water?","물 좀 주시겠어요?"],
 "I like this.":["‘I like ~’ 뒤에 좋아하는 것을 넣어요.","영어는 ‘좋아해’가 ‘이것’보다 먼저 와요.","I like this color.","이 색이 마음에 들어요."],
-"I don't like it.":["‘I don't like ~’는 ‘~이 마음에 안 들어요’예요.","가리키는 물건은 ‘it’(그것)으로 말해요.","I don't like fish.","저는 생선을 안 좋아해요."],
+"I don't like it.":["‘I don't like ~’는 ‘~이 마음에 안 들어요’예요.","‘it’은 앞에서 말한 것을 가리켜요.","I don't like fish.","저는 생선을 안 좋아해요."],
 "Where are you going?":["‘Where’를 앞에 두고 ‘are you going’이 따라와요.","‘going’은 ‘가는 중’이에요.","Where are you working?","어디에서 일해요?"],
 "I'm going home.":["‘I'm going’은 ‘나는 가는 중’이에요.","‘home’ 앞에는 ‘to’를 붙이지 않아요.","I'm going to work.","저는 일하러 가요."],
 "I'm lost.":["‘lost’는 ‘길을 잃은’이에요.","길을 물어보기 전에 먼저 말하면 좋아요.","I'm lost. Can you help me?","길을 잃었어요. 도와주실래요?"],
@@ -1318,7 +1372,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "Have a good one.":["‘Have a good one’은 헤어질 때 하는 편한 인사예요.","‘one’은 하루나 시간을 대신해요.","You too.","당신도요."],
 "Sweet dreams.":["‘Sweet dreams’는 ‘좋은 꿈 꿔요’예요.","자러 가는 가족이나 아이에게 써요.","Good night. Sweet dreams.","잘 자요. 좋은 꿈 꿔요."],
 "Welcome!":["‘Welcome!’은 찾아온 사람을 반기는 말이에요.","뒤에 ‘to ~’를 붙여 어디에 왔는지 말해요.","Welcome to Korea!","한국에 온 걸 환영해요!"],
-"Please come in.":["‘come in’은 ‘안으로 오다’, 즉 들어오다예요.","손님을 맞을 때 써요.","Please come here.","이리 와 주세요."],
+"Please come in.":["‘come in’은 ‘안으로 오다’, 즉 ‘들어오다’라는 뜻이에요.","손님을 맞을 때 써요.","Please come here.","이리 와 주세요."],
 "Have a seat.":["‘Have a seat’은 ‘앉으세요’라는 부드러운 말이에요.","‘seat’은 자리예요.","Please have a seat.","앉아 주세요."],
 "Make yourself at home.":["‘at home’은 ‘집에서처럼 편하게’라는 느낌이에요.","손님에게 편히 있으라고 할 때 써요.","I feel at home.","내 집처럼 편해요."],
 "Say hello to your family.":["‘Say hello to ~’는 ‘~에게 안부 전해 줘요’예요.","헤어질 때 자주 써요.","Say hello to your mom.","어머니께 안부 전해 주세요."],
@@ -1363,7 +1417,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "I have a cold.":["‘have a cold’는 ‘감기에 걸리다’예요.","‘cold’ 앞의 ‘a’를 빼지 마세요.","I have a bad cold.","감기가 심해요."],
 "I have a fever.":["‘fever’는 ‘열’이에요.","‘I have a ~’로 증상을 말해요.","He has a fever.","그는 열이 있어요."],
 "My stomach hurts.":["‘My ~ hurts’는 ‘~이 아파요’예요.","아픈 곳을 ‘My’ 뒤에 넣어요.","My leg hurts.","다리가 아파요."],
-"I have a toothache.":["‘toothache’는 ‘tooth(이)’ + ‘ache(아픔)’예요.","치과에서 먼저 말하면 좋아요.","I have a stomachache.","배탈이 났어요."],
+"I have a toothache.":["‘toothache’는 ‘tooth(이)’ + ‘ache(아픔)’예요.","치과에서 먼저 말하면 좋아요.","I have a stomachache.","배가 아파요."],
 "I need some medicine.":["‘I need some ~’은 ‘~이 좀 필요해요’예요.","‘medicine’은 ‘약’이에요.","I need some sleep.","잠이 좀 필요해요."],
 "Where is the pharmacy?":["‘pharmacy’는 ‘약국’이에요.","‘drugstore’라고도 해요.","Where is the drugstore?","약국이 어디예요?"],
 "Get well soon.":["‘Get well’은 ‘몸이 낫다’예요.","아픈 사람에게 헤어질 때 써요.","I hope you get well.","얼른 낫길 바라요."],
@@ -1381,7 +1435,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "Which bus should I take?":["‘Which ~?’는 여럿 중 ‘어느 ~’를 물어요.","‘should I’는 ‘제가 ~해야 해요?’예요.","Which train should I take?","어느 열차를 타야 해요?"],
 "One ticket, please.":["‘One ~, please’로 하나를 주문해요.","‘ticket’은 표예요.","Two tickets, please.","표 두 장 주세요."],
 "What time does it leave?":["‘leave’는 여기서 ‘출발하다’예요.","‘What time does ~?’로 시간을 물어요.","What time does it open?","몇 시에 열어요?"],
-"I missed the bus.":["‘missed’는 ‘miss(놓치다)’의 지난 일이에요.","약속에 늦은 이유로 말해요.","I missed the train.","기차를 놓쳤어요."],
+"I missed the bus.":["‘missed’는 지난 일을 말할 때 ‘miss(놓치다)’ 대신 써요.","약속에 늦은 이유로 말해요.","I missed the train.","기차를 놓쳤어요."],
 "Please take me to the airport.":["‘take me to ~’는 ‘저를 ~로 데려다주세요’예요.","택시에서 아주 유용해요.","Please take me to the hotel.","호텔로 가 주세요."],
 "Here is my passport.":["‘Here is ~’는 ‘여기 ~이에요’ 하고 건네는 말이에요.","공항이나 호텔에서 써요.","Here is my ticket.","여기 제 표예요."],
 "I'm here on vacation.":["‘on vacation’은 ‘휴가 중’이에요.","입국 심사에서 방문 이유로 말해요.","I'm here on business.","출장으로 왔어요."],
@@ -1390,7 +1444,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "Is breakfast included?":["‘included’는 ‘포함된’이에요.","값에 들어 있는지 확인할 때 써요.","Is tax included?","세금이 포함돼 있나요?"],
 "Can you take a picture?":["‘Can you ~?’로 부탁해요.","내 사진이면 ‘of me’를 붙이면 분명해요.","Can you take a picture of us?","저희 사진 좀 찍어 주시겠어요?"],
 "I lost my bag.":["‘lost’는 ‘잃어버렸다’예요.","‘my’ 뒤에 잃은 물건을 넣어요.","I lost my phone.","휴대폰을 잃어버렸어요."],
-"May I take your order?":["점원이 주문을 받을 때 하는 말이에요.","들으면 먹을 것을 말하면 돼요.","Yes, a coffee, please.","네, 커피 주세요."],
+"May I take your order?":["점원이 주문을 받을 때 하는 말이에요.","이 말을 들으면 주문할 음식이나 음료를 말해요.","Yes, a coffee, please.","네, 커피 주세요."],
 "I'll have this one.":["‘I'll have ~’는 ‘~로 할게요’예요.","메뉴를 가리키며 말해도 돼요.","I'll have the soup.","수프로 할게요."],
 "What do you recommend?":["‘recommend’는 ‘추천하다’예요.","뭘 먹을지 모를 때 써요.","What do you want?","뭘 원해요?"],
 "Not too spicy, please.":["‘Not too ~’는 ‘너무 ~하지 않게’예요.","‘spicy’는 ‘매운’이에요.","Not too sweet, please.","너무 달지 않게 해 주세요."],
@@ -1433,11 +1487,11 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "Did you have lunch?":["‘have lunch’는 ‘점심을 먹다’예요.","여기서 ‘have’는 ‘먹다’예요.","Did you have dinner?","저녁 먹었어요?"],
 "What did you do yesterday?":["‘What did you do?’는 ‘뭐 했어요?’예요.","‘yesterday’는 어제예요.","What did you eat?","뭐 먹었어요?"],
 "How was your day?":["‘How was ~?’는 ‘~은 어땠어요?’예요.","‘was’는 지난 일을 말해요.","How was the movie?","영화 어땠어요?"],
-"I had a great time.":["‘had’는 ‘have’의 지난 일이에요.","‘a great time’은 ‘즐거운 시간’이에요.","We had a good time.","우리는 즐거운 시간을 보냈어요."],
+"I had a great time.":["‘had’는 지난 일을 말할 때 ‘have’ 대신 써요.","‘a great time’은 ‘즐거운 시간’이에요.","We had a good time.","우리는 즐거운 시간을 보냈어요."],
 "I stayed home.":["‘stayed home’은 ‘집에 머물렀다’예요.","‘home’ 앞에 ‘at’이 없어도 돼요.","I stayed in bed.","침대에 누워 있었어요."],
-"I met my friend.":["‘met’은 ‘meet(만나다)’의 지난 일이에요.","‘my friend’는 내 친구예요.","I met my teacher.","선생님을 만났어요."],
-"I watched a movie.":["‘watched’는 ‘watch’에 ‘ed’를 붙인 지난 일이에요.","‘a movie’는 영화 한 편이에요.","I watched TV.","텔레비전을 봤어요."],
-"I forgot my password.":["‘forgot’은 ‘forget(잊다)’의 지난 일이에요.","비밀번호 찾기를 부탁할 때 써요.","I forgot your name.","이름을 잊었어요."],
+"I met my friend.":["‘met’은 지난 일을 말할 때 ‘meet(만나다)’ 대신 써요.","‘my friend’는 내 친구예요.","I met my teacher.","선생님을 만났어요."],
+"I watched a movie.":["지난 일을 말할 때는 ‘watch’에 ‘ed’를 붙여 ‘watched’라고 해요.","‘a movie’는 영화 한 편이에요.","I watched TV.","텔레비전을 봤어요."],
+"I forgot my password.":["‘forgot’은 지난 일을 말할 때 ‘forget(잊다)’ 대신 써요.","비밀번호 찾기를 부탁할 때 써요.","I forgot your name.","이름을 잊었어요."],
 "I left my phone at home.":["‘left’는 여기서 ‘두고 왔다’예요.","‘left’는 ‘왼쪽’이라는 뜻도 있어요.","I left my bag here.","가방을 여기 두고 갔어요."],
 "My battery is low.":["‘low’는 ‘낮은’, 즉 얼마 안 남았다는 말이에요.","충전기를 빌리기 전에 말해요.","My phone battery is low.","휴대폰 배터리가 얼마 없어요."],
 "Can I borrow your charger?":["‘borrow’는 ‘빌려 오다’예요.","빌려줄 때는 ‘lend’를 써요.","Can I borrow your pen?","펜 좀 빌릴 수 있을까요?"],
@@ -1452,8 +1506,8 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "The internet is slow.":["‘slow’는 ‘느린’이에요.","반대말은 ‘fast’(빠른)예요.","My computer is slow.","컴퓨터가 느려요."],
 "It doesn't work.":["‘work’는 여기서 ‘작동하다’예요.","고장을 알릴 때 써요.","My phone doesn't work.","휴대폰이 작동이 안 돼요."],
 "Can you fix it?":["‘fix’는 ‘고치다’예요.","‘it’은 고장 난 물건이에요.","Can you fix my phone?","휴대폰 고칠 수 있나요?"],
-"Let me check.":["‘Let me ~’는 ‘제가 ~해 볼게요’예요.","‘check’는 확인하다예요.","Let me see.","어디 볼게요."],
-"Let me think.":["바로 답하기 어려울 때 시간을 버는 말이에요.","‘think’는 생각하다예요.","Let me try.","제가 해 볼게요."],
+"Let me check.":["‘Let me ~’는 ‘제가 ~해 볼게요’예요.","‘check’는 ‘확인하다’라는 뜻이에요.","Let me see.","어디 볼게요."],
+"Let me think.":["바로 답하기 어려울 때 시간을 버는 말이에요.","‘think’는 ‘생각하다’라는 뜻이에요.","Let me try.","제가 해 볼게요."],
 "I have a question.":["‘I have a question’은 질문이 있다는 말이에요.","수업이나 회의에서 손을 들며 써요.","I have an idea.","좋은 생각이 있어요."],
 "I have a meeting today.":["일정이 있을 때도 ‘I have ~’를 써요.","‘meeting’은 회의예요.","I have a test today.","오늘 시험이 있어요."],
 "Let's get started.":["‘get started’는 ‘시작하다’예요.","모임을 열 때 써요.","Let's get ready.","준비합시다."],
@@ -1463,48 +1517,48 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "I'm not sure.":["‘not’을 넣어 ‘확실하지 않아요’가 돼요.","‘I don't know’보다 부드러워요.","I'm not ready.","아직 준비가 안 됐어요."],
 "It depends.":["‘It depends’는 ‘경우에 따라 달라요’예요.","‘on ~’을 붙여 무엇에 따라인지 말해요.","It depends on the weather.","날씨에 따라 달라요."],
 "You're right.":["‘right’는 ‘맞는’이에요.","상대 말을 인정할 때 써요.","I think you're right.","당신 말이 맞는 것 같아요."],
-"I made a mistake.":["‘make a mistake’는 ‘실수하다’예요.","‘made’는 지난 일이에요.","Everyone makes mistakes.","누구나 실수해요."],
+"I made a mistake.":["‘make a mistake’는 ‘실수하다’예요.","‘made’는 지난 일을 말할 때 ‘make(만들다)’ 대신 써요.","Everyone makes mistakes.","누구나 실수해요."],
 "I'll try again.":["‘try again’은 ‘다시 해 보다’예요.","실수한 뒤에 써요.","Please try again.","다시 해 보세요."],
 "It was my pleasure.":["‘was’를 써서 지나간 일이 기뻤다고 해요.","감사 인사에 답할 때 써요.","It was nice to meet you.","만나서 반가웠어요."],
 "Thank you for your help.":["‘Thank you for ~’로 고마운 것을 말해요.","‘help’는 도움이에요.","Thank you for your time.","시간 내 주셔서 감사합니다."],
 "Thanks for coming.":["‘coming’은 ‘come(오다)’에 ‘ing’를 붙였어요.","손님에게 감사할 때 써요.","Thanks for calling.","전화해 줘서 고마워요."],
 "Sorry to bother you.":["‘bother’는 ‘귀찮게 하다’예요.","부탁하기 전에 먼저 말하면 공손해요.","Sorry to call so late.","늦게 전화해서 죄송해요."],
-"Can I sit here?":["‘Can I ~?’로 허락을 구해요.","‘sit’은 앉다예요.","Can I stay here?","여기 있어도 될까요?"],
-"Is this seat taken?":["‘taken’은 ‘이미 임자가 있는’이에요.","앉기 전에 확인하는 말이에요.","Is this table taken?","이 테이블 자리 있나요?"],
+"Can I sit here?":["‘Can I ~?’로 허락을 구해요.","‘sit’은 ‘앉다’라는 뜻이에요.","Can I stay here?","여기 있어도 될까요?"],
+"Is this seat taken?":["‘taken’은 ‘이미 임자가 있는’이에요.","앉기 전에 확인하는 말이에요.","Is this table taken?","이 테이블 사용 중인가요?"],
 "Can I open the window?":["‘open’은 ‘열다’예요.","함께 있는 사람에게 먼저 물어요.","Can I open the door?","문을 열어도 될까요?"],
 "Please close the door.":["‘close’는 ‘닫다’예요.","‘Please’로 시작해 부드럽게 부탁해요.","Please close the window.","창문을 닫아 주세요."],
 "Turn on the light, please.":["‘turn on’은 전기 제품을 ‘켜다’예요.","‘light’는 전등이에요.","Turn on the TV.","텔레비전을 켜 주세요."],
 "Turn off the TV.":["‘turn off’는 ‘끄다’예요.","‘on’은 켜기, ‘off’는 끄기예요.","Turn off the light.","불을 꺼 주세요."],
-"Be careful.":["‘Be’ + 상태 말은 ‘~하게 있어요’예요.","‘careful’은 조심하는이에요.","Be quiet.","조용히 하세요."],
+"Be careful.":["‘Be’ 뒤에 상태를 나타내는 말을 넣어 ‘~하세요’라고 말할 수 있어요.","‘careful’은 ‘조심하는’이라는 뜻이에요.","Be quiet.","조용히 하세요."],
 "Watch your step.":["‘Watch’는 여기서 ‘조심하다’예요.","계단이나 턱 앞에서 써요.","Watch your head.","머리 조심하세요."],
-"Don't be late.":["‘Don't be ~’는 ‘~하지 마세요’예요.","‘late’는 늦은이에요.","Don't be shy.","부끄러워하지 마세요."],
+"Don't be late.":["‘Don't be ~’는 ‘~하지 마세요’예요.","‘late’는 ‘늦은’이라는 뜻이에요.","Don't be shy.","부끄러워하지 마세요."],
 "Hurry up!":["‘Hurry up’은 ‘서둘러’예요.","급할 때 친한 사이에 써요.","Hurry up, please.","서둘러 주세요."],
 "Calm down.":["‘Calm down’은 ‘진정해요’예요.","말투에 따라 기분 나쁘게 들릴 수 있어요.","Please calm down.","진정해 주세요."],
 "Are you okay?":["‘Are you okay?’는 상대가 괜찮은지 물어요.","넘어지거나 아파 보일 때 써요.","Yes, I'm okay.","네, 괜찮아요."],
 "What's wrong?":["‘wrong’은 여기서 ‘문제가 있는’이에요.","걱정스러운 표정을 보고 물어요.","Nothing's wrong.","아무 일 없어요."],
 "What happened?":["‘happened’는 ‘일어났다’예요.","이미 벌어진 일을 물어요.","What happened to you?","무슨 일 있었어요?"],
 "I feel better now.":["‘better’는 ‘더 나은’이에요.","‘now’는 지금이에요.","I feel much better.","훨씬 나아졌어요."],
-"I need to rest.":["‘I need to ~’는 ‘~해야 해요’예요.","‘rest’는 쉬다예요.","I need to go.","가야 해요."],
+"I need to rest.":["‘I need to ~’는 ‘~해야 해요’예요.","‘rest’는 ‘쉬다’라는 뜻이에요.","I need to go.","가야 해요."],
 "My back hurts.":["‘back’은 여기서 ‘등, 허리’예요.","‘back’은 ‘뒤, 돌아서’라는 뜻도 있어요.","My head hurts.","머리가 아파요."],
-"I have a sore throat.":["‘sore throat’는 따갑고 아픈 목이에요.","목 안쪽은 ‘throat’, 목덜미는 ‘neck’이에요.","I have a cough.","기침이 나요."],
-"Take this medicine after meals.":["약은 ‘먹다’를 ‘take’로 말해요.","‘after meals’는 식사 후에예요.","Take this before bed.","자기 전에 드세요."],
+"I have a sore throat.":["‘sore throat’는 따갑고 아픈 목이에요.","‘throat’는 목 안쪽, ‘neck’은 목이에요.","I have a cough.","기침이 나요."],
+"Take this medicine after meals.":["약은 ‘먹다’를 ‘take’로 말해요.","‘after meals’는 ‘식사 후에’라는 뜻이에요.","Take this before bed.","자기 전에 드세요."],
 "Drink plenty of water.":["‘plenty of’는 ‘많은, 충분한’이에요.","감기에 걸린 사람에게 자주 해요.","Get plenty of rest.","푹 쉬세요."],
 "I exercise every day.":["‘every day’는 ‘매일’이에요.","두 단어로 띄어 써요.","I walk every day.","저는 매일 걸어요."],
-"I like to travel.":["‘I like to ~’는 ‘~하는 것을 좋아해요’예요.","‘travel’은 여행하다예요.","I like to sing.","저는 노래하는 것을 좋아해요."],
-"I'm learning to swim.":["‘learning to ~’는 ‘~하는 법을 배우는 중’이에요.","‘swim’은 수영하다예요.","I'm learning to cook.","요리를 배우고 있어요."],
+"I like to travel.":["‘I like to ~’는 ‘~하는 것을 좋아해요’예요.","‘travel’은 ‘여행하다’라는 뜻이에요.","I like to sing.","저는 노래하는 것을 좋아해요."],
+"I'm learning to swim.":["‘learning to ~’는 ‘~하는 법을 배우는 중’이에요.","‘swim’은 ‘수영하다’라는 뜻이에요.","I'm learning to cook.","요리를 배우고 있어요."],
 "Can you play the piano?":["악기 연주는 ‘play’를 써요.","악기 앞에 ‘the’를 붙여요.","Can you play the guitar?","기타 칠 수 있어요?"],
 "I play soccer on Sundays.":["운동 경기를 ‘하다’도 ‘play’예요.","‘on Sundays’는 일요일마다예요.","I play tennis.","저는 테니스를 쳐요."],
 "What kind of music do you like?":["‘What kind of ~?’는 ‘어떤 종류의 ~?’예요.","‘music’ 자리에 다른 것을 넣어요.","What kind of food do you like?","어떤 음식을 좋아해요?"],
 "My favorite season is spring.":["‘My favorite ~ is …’로 가장 좋아하는 것을 말해요.","‘spring’은 봄이에요.","My favorite food is pizza.","제가 좋아하는 음식은 피자예요."],
-"The flowers are beautiful.":["여럿인 꽃에는 ‘are’를 써요.","‘beautiful’은 아름다운이에요.","The trees are beautiful.","나무들이 아름다워요."],
+"The flowers are beautiful.":["여럿인 꽃에는 ‘are’를 써요.","‘beautiful’은 ‘아름다운’이라는 뜻이에요.","The trees are beautiful.","나무들이 아름다워요."],
 "The sky is clear.":["‘clear’는 구름 없이 ‘맑은’이에요.","‘sky’ 앞에는 ‘the’를 써요.","The sky is blue.","하늘이 파래요."],
-"It's getting dark.":["‘getting ~’은 ‘점점 ~해지는 중’이에요.","‘dark’는 어두운이에요.","It's getting cold.","점점 추워져요."],
+"It's getting dark.":["‘getting ~’은 ‘점점 ~해지는 중’이에요.","‘dark’는 ‘어두운’이라는 뜻이에요.","It's getting cold.","점점 추워져요."],
 "What's your phone number?":["‘What's your ~?’로 연락처를 물어요.","‘phone number’는 전화번호예요.","What's your email address?","이메일 주소가 뭐예요?"],
 "How long does it take?":["‘How long’은 ‘얼마나 오래’예요.","‘take’는 여기서 시간이 ‘걸리다’예요.","How long is the movie?","영화가 얼마나 길어요?"],
 "It takes ten minutes.":["‘It takes ~’ 뒤에 걸리는 시간을 넣어요.","‘minutes’는 분이에요.","It takes one hour.","한 시간 걸려요."],
-"Where can I park?":["‘Where can I ~?’는 ‘어디서 ~할 수 있어요?’예요.","‘park’는 여기서 주차하다예요.","Where can I sit?","어디에 앉을 수 있어요?"],
-"Is there a bank nearby?":["‘Is there ~?’는 ‘~이 있나요?’예요.","‘nearby’는 근처에예요.","Is there a store nearby?","근처에 가게가 있나요?"],
-"I'd like to exchange money.":["‘I'd like to ~’는 ‘~하고 싶어요’의 공손한 말이에요.","‘exchange money’는 환전하다예요.","I'd like to pay.","계산하고 싶어요."],
+"Where can I park?":["‘Where can I ~?’는 ‘어디서 ~할 수 있어요?’예요.","‘park’는 여기서 ‘주차하다’라는 뜻이에요.","Where can I sit?","어디에 앉을 수 있어요?"],
+"Is there a bank nearby?":["‘Is there ~?’는 ‘~이 있나요?’예요.","‘nearby’는 ‘근처에’라는 뜻이에요.","Is there a store nearby?","근처에 가게가 있나요?"],
+"I'd like to exchange money.":["‘I'd like to ~’는 ‘~하고 싶어요’의 공손한 말이에요.","‘exchange money’는 ‘환전하다’라는 뜻이에요.","I'd like to pay.","계산하고 싶어요."],
 "Do you have a bag?":["‘Do you have ~?’는 가게에서 물건이 있는지 물어요.","‘bag’은 봉투나 가방이에요.","Do you have a pen?","펜 있나요?"],
 "This is too big.":["‘too’는 ‘너무’예요.","크기가 안 맞을 때 말해요.","This is too long.","이건 너무 길어요."],
 "I'll see you next week.":["‘next week’는 ‘다음 주’예요.","‘I'll see you’는 ‘그때 봐요’라는 뜻이에요.","I'll see you tomorrow.","내일 봐요."],
@@ -1515,32 +1569,32 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "Are you free tomorrow?":["‘Are you free?’는 ‘시간 있어요?’예요.","‘free’는 ‘무료’라는 뜻도 있어요.","Are you free tonight?","오늘 밤 시간 있어요?"],
 "When are you free?":["‘When’(언제)을 맨 앞에 두고 물어요.","약속 날을 정할 때 써요.","When are you busy?","언제 바빠요?"],
 "What time shall we meet?":["‘shall we ~?’는 ‘우리 ~할까요?’예요.","‘What time’으로 시각을 정해요.","What time shall we go?","몇 시에 갈까요?"],
-"Where should we meet?":["‘Where should we ~?’는 ‘어디서 ~할까요?’예요.","‘meet’은 만나다예요.","Where should we eat?","어디서 먹을까요?"],
+"Where should we meet?":["‘Where should we ~?’는 ‘어디서 ~할까요?’예요.","‘meet’은 ‘만나다’라는 뜻이에요.","Where should we eat?","어디서 먹을까요?"],
 "Let's meet at two.":["‘Let's meet at ~’으로 시간을 제안해요.","시각 앞에는 ‘at’을 써요.","Let's meet at the station.","역에서 만나요."],
 "How about Friday?":["‘How about ~?’은 ‘~은 어때요?’예요.","다른 날을 제안할 때 좋아요.","How about lunch?","점심 어때요?"],
-"Can we change the time?":["‘Can we ~?’는 ‘우리 ~할 수 있을까요?’예요.","‘change’는 바꾸다예요.","Can we change the place?","장소를 바꿀 수 있을까요?"],
+"Can we change the time?":["‘Can we ~?’는 ‘우리 ~할 수 있을까요?’예요.","‘change’는 ‘바꾸다’라는 뜻이에요.","Can we change the place?","장소를 바꿀 수 있을까요?"],
 "Let's meet another day.":["‘another day’는 ‘다른 날’이에요.","약속을 미룰 때 써요.","Let's go another day.","다른 날 가요."],
 "I can't make it.":["‘make it’은 여기서 ‘시간에 맞춰 가다’예요.","못 간다고 부드럽게 말해요.","I can make it.","갈 수 있어요."],
-"I have to cancel.":["‘I have to ~’는 ‘~해야 해요’예요.","‘cancel’은 취소하다예요.","I have to leave.","가 봐야 해요."],
+"I have to cancel.":["‘I have to ~’는 ‘~해야 해요’예요.","‘cancel’은 ‘취소하다’라는 뜻이에요.","I have to leave.","가 봐야 해요."],
 "I'd like to see a doctor.":["‘see a doctor’는 ‘진료를 받다’예요.","병원 접수에서 써요.","You should see a doctor.","병원에 가 보세요."],
 "Can I make an appointment?":["‘appointment’는 시간을 정한 예약이에요.","식당 예약은 주로 ‘reservation’이에요.","I have an appointment.","예약이 있어요."],
 "It's my first visit.":["‘first visit’은 ‘첫 방문’이에요.","접수할 때 말하면 돼요.","It's my second visit.","두 번째 방문이에요."],
 "Please fill out this form.":["‘fill out’은 서류의 빈칸을 ‘작성하다’예요.","‘form’은 양식이에요.","Please fill out this card.","이 카드를 작성해 주세요."],
-"It started yesterday.":["‘It started ~’로 언제부터인지 말해요.","‘yesterday’는 어제예요.","It started this morning.","오늘 아침부터 시작됐어요."],
+"It started yesterday.":["‘It started ~’로 언제 시작됐는지 말해요.","‘yesterday’는 어제예요.","It started this morning.","오늘 아침에 시작됐어요."],
 "I've been sick for three days.":["‘I've been ~’은 전부터 지금까지를 말해요.","‘for three days’는 3일 동안이에요.","I've been busy for a week.","일주일째 바빠요."],
 "Where does it hurt?":["의사가 아픈 곳을 묻는 말이에요.","손으로 가리키며 ‘Here.’라고 답해도 돼요.","It hurts here.","여기가 아파요."],
 "When did it start?":["‘When did ~?’는 ‘언제 ~했어요?’예요.","증상이 시작된 때를 답해요.","It started last night.","어젯밤에 시작됐어요."],
 "Do you have a cough?":["‘cough’는 ‘기침’이에요.","끝의 ‘gh’는 ‘f’ 소리가 나요.","Yes, I have a cough.","네, 기침을 해요."],
-"Take a deep breath.":["의사가 진찰할 때 하는 말이에요.","‘deep’은 깊은, ‘breath’는 숨이에요.","Take a deep breath and relax.","숨을 깊이 쉬고 편히 하세요."],
+"Take a deep breath.":["의사가 진찰할 때 하는 말이에요.","‘deep’은 ‘깊은’, ‘breath’는 ‘숨’이에요.","Take a deep breath and relax.","숨을 깊이 쉬고 편히 하세요."],
 "Here is my prescription.":["‘prescription’은 ‘처방전’이에요.","약국에서 건네며 말해요.","Here is my card.","여기 제 카드예요."],
 "How should I take this?":["‘How should I ~?’는 ‘어떻게 ~해야 해요?’예요.","약은 ‘take’로 ‘먹다’를 말해요.","How should I wash this?","이건 어떻게 빨아야 해요?"],
-"How many times a day?":["‘How many times’는 ‘몇 번’이에요.","‘a day’는 하루에예요.","How many times a week?","일주일에 몇 번이에요?"],
+"How many times a day?":["‘How many times’는 ‘몇 번’이에요.","‘a day’는 ‘하루에’라는 뜻이에요.","How many times a week?","일주일에 몇 번이에요?"],
 "Three times a day.":["‘횟수 + times a day’로 하루 횟수를 말해요.","한 번은 ‘once’, 두 번은 ‘twice’예요.","Twice a day.","하루 두 번이에요."],
 "Before or after meals?":["‘before’는 전, ‘after’는 후예요.","‘or’는 ‘아니면’이에요.","Take it after meals.","식후에 드세요."],
 "I'm allergic to penicillin.":["‘I'm allergic to ~’로 알레르기를 알려요.","실제로 맞지 않는 것을 뒤에 넣으세요.","I'm allergic to eggs.","저는 달걀 알레르기가 있어요."],
 "Do you have any allergies?":["‘any’는 ‘어떤 것이라도’ 있는지 물을 때 써요.","없으면 ‘No, I don't.’라고 답해요.","Do you have any questions?","질문 있으세요?"],
 "Are there any side effects?":["‘side effect’는 ‘부작용’이에요.","여럿이라 ‘Are there’로 시작해요.","Are there any problems?","문제가 있나요?"],
-"Will it make me sleepy?":["‘make me ~’는 ‘나를 ~하게 만들다’예요.","‘sleepy’는 졸린이에요.","Coffee makes me happy.","커피를 마시면 행복해져요."],
+"Will it make me sleepy?":["‘make me ~’는 ‘나를 ~하게 만들다’예요.","‘sleepy’는 ‘졸린’이라는 뜻이에요.","Coffee makes me happy.","커피를 마시면 행복해져요."],
 "I'm surprised.":["‘surprised’는 ‘놀란’이에요.","뜻밖의 일을 들었을 때 써요.","I'm not surprised.","놀랍지 않아요."],
 "I'm scared.":["‘scared’는 ‘겁난’이에요.","‘of ~’로 무서운 것을 말해요.","I'm scared of dogs.","저는 개가 무서워요."],
 "I'm lonely.":["‘lonely’는 ‘외로운’이에요.","‘alone’(혼자)과는 뜻이 달라요.","Are you lonely?","외로워요?"],
@@ -1562,7 +1616,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "It's on your left.":["‘on your left’는 ‘당신 왼쪽에’예요.","길을 알려 줄 때 써요.","It's on your right.","오른쪽에 있어요."],
 "It's next to the bank.":["‘next to ~’는 ‘~ 바로 옆’이에요.","뒤에 기준이 되는 곳을 말해요.","It's next to the school.","학교 옆에 있어요."],
 "Go to the second floor.":["‘floor’는 건물의 ‘층’이에요.","‘second’는 두 번째예요.","Go to the first floor.","1층으로 가세요."],
-"Can you show me on the map?":["‘show me’는 ‘나에게 보여 주다’예요.","‘on the map’은 지도에서예요.","Can you show me the way?","길을 알려 주시겠어요?"],
+"Can you show me on the map?":["‘show me’는 ‘나에게 보여 주다’예요.","‘on the map’은 ‘지도에서’라는 뜻이에요.","Can you show me the way?","길을 알려 주시겠어요?"],
 "It's across the street.":["‘across’는 ‘건너편에’예요.","‘street’은 길거리예요.","It's across the river.","강 건너에 있어요."],
 "Can I use your phone?":["‘use’는 ‘사용하다’예요.","빌려 쓰기 전에 먼저 물어요.","Can I use your computer?","컴퓨터 좀 써도 될까요?"],
 "My phone is dead.":["‘dead’는 여기서 ‘전원이 나간’이에요.","배터리가 다 됐을 때 써요.","My battery is dead.","배터리가 다 됐어요."],
@@ -1579,8 +1633,8 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "Please call me Tom.":["‘call me ~’는 ‘나를 ~라고 부르다’예요.","불리고 싶은 이름을 넣어요.","Please call me Mina.","미나라고 불러 주세요."],
 "Help me, please.":["‘Help me’는 ‘도와주세요’예요.","위급하면 ‘Help!’만 크게 외쳐도 돼요.","Help him, please.","그를 도와주세요."],
 "I lost my wallet.":["‘wallet’은 ‘지갑’이에요.","‘lost’ 뒤에 잃은 물건을 넣어요.","I lost my key.","열쇠를 잃어버렸어요."],
-"Someone stole my bag.":["‘stole’은 ‘steal(훔치다)’의 지난 일이에요.","‘Someone’은 누군가예요.","Someone took my umbrella.","누가 제 우산을 가져갔어요."],
-"Is anyone hurt?":["‘anyone’은 ‘누구라도’예요.","‘hurt’는 다친이에요.","Are you hurt?","다쳤어요?"],
+"Someone stole my bag.":["‘stole’은 지난 일을 말할 때 ‘steal(훔치다)’ 대신 써요.","‘Someone’은 누군가예요.","Someone took my umbrella.","누가 제 우산을 가져갔어요."],
+"Is anyone hurt?":["‘anyone’은 ‘누구라도’예요.","‘hurt’는 ‘다친’이라는 뜻이에요.","Are you hurt?","다쳤어요?"],
 "Where is the police station?":["‘police station’은 ‘경찰서’예요.","급하면 ‘Call the police.’라고 해요.","Where is the fire station?","소방서가 어디예요?"],
 "There is a fire!":["‘There is ~’는 ‘~이 있어요’ 하고 알려요.","‘Fire!’만 외쳐도 통해요.","There is a problem.","문제가 있어요."],
 "It's an emergency.":["‘emergency’는 ‘긴급 상황’이에요.","앞에 ‘an’을 써요.","This is an emergency.","지금 긴급 상황이에요."],
@@ -1591,15 +1645,15 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "It's very humid.":["‘very’는 ‘아주’, ‘humid’는 ‘습한’이에요.","여름 날씨에 자주 써요.","It's very hot.","아주 더워요."],
 "I love summer.":["‘summer’는 ‘여름’이에요.","계절 앞에 ‘the’를 안 붙여도 돼요.","I love spring.","저는 봄을 아주 좋아해요."],
 "Winter is coming.":["‘is coming’은 ‘오고 있다’예요.","곧 다가오는 것을 말해요.","Spring is coming.","봄이 오고 있어요."],
-"May I come in?":["‘May I ~?’는 ‘Can I ~?’보다 공손해요.","‘come in’은 들어오다예요.","May I sit down?","앉아도 될까요?"],
+"May I come in?":["‘May I ~?’는 ‘Can I ~?’보다 공손해요.","‘come in’은 ‘들어오다’라는 뜻이에요.","May I sit down?","앉아도 될까요?"],
 "Here is a small gift.":["선물을 건넬 때 ‘Here is ~’를 써요.","‘small’을 넣으면 겸손하게 들려요.","This is for you.","당신 선물이에요."],
-"Can I use the bathroom?":["집에서는 화장실을 ‘bathroom’이라고 해요.","‘use’는 사용하다예요.","Can I use the sink?","세면대를 써도 될까요?"],
+"Can I use the bathroom?":["집에서는 화장실을 ‘bathroom’이라고 해요.","‘use’는 ‘사용하다’라는 뜻이에요.","Can I use the sink?","세면대를 써도 될까요?"],
 "Take off your shoes, please.":["‘take off’는 ‘벗다’예요.","‘shoes’는 신발이에요.","Take off your coat.","코트를 벗으세요."],
 "Would you like a drink?":["‘a drink’는 ‘마실 것 한 잔’이에요.","‘Would you like ~?’로 정중히 권해요.","Would you like some cake?","케이크 좀 드실래요?"],
-"Thank you for inviting me.":["‘Thank you for ~ing’로 고마운 행동을 말해요.","‘invite’는 초대하다예요.","Thank you for calling me.","전화해 주셔서 감사해요."],
+"Thank you for inviting me.":["‘Thank you for ~ing’로 고마운 행동을 말해요.","‘invite’는 ‘초대하다’라는 뜻이에요.","Thank you for calling me.","전화해 주셔서 감사해요."],
 "I should go now.":["‘I should ~’는 ‘~해야겠어요’예요.","자리에서 일어날 때 써요.","I should sleep now.","이제 자야겠어요."],
 "Can you pass the salt?":["‘pass’는 여기서 ‘건네주다’예요.","식탁에서 자주 써요.","Can you pass the water?","물 좀 건네 주시겠어요?"],
-"Please wait here.":["‘wait’는 ‘기다리다’예요.","‘here’는 여기에서예요.","Please wait a moment.","잠시만 기다려 주세요."],
+"Please wait here.":["‘wait’는 ‘기다리다’예요.","‘here’는 ‘여기에서’라는 뜻이에요.","Please wait a moment.","잠시만 기다려 주세요."],
 "Does this bus go downtown?":["‘Does this bus ~?’로 버스에 관해 물어요.","‘downtown’ 앞에는 ‘to’를 안 써요.","Does this bus go to the airport?","이 버스 공항에 가나요?"],
 "Where do I get off?":["‘get off’는 차에서 ‘내리다’예요.","타는 것은 ‘get on’이에요.","Where do I get on?","어디서 타요?"],
 "Get off at the next stop.":["‘Get off at ~’으로 내릴 곳을 말해요.","‘next’는 다음이에요.","Get off at City Hall.","시청에서 내리세요."],
@@ -1612,7 +1666,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "The traffic is bad.":["‘traffic’은 ‘교통, 차량 흐름’이에요.","‘bad’면 길이 막힌다는 뜻이에요.","The weather is bad.","날씨가 안 좋아요."],
 "Please open the trunk.":["‘trunk’는 차의 짐칸이에요.","택시에 짐을 실을 때 써요.","Please open the door.","문을 열어 주세요."],
 "A round-trip ticket, please.":["‘round-trip’은 ‘왕복’이에요.","편도는 ‘one-way’예요.","A one-way ticket, please.","편도표 한 장 주세요."],
-"I need a room for tonight.":["‘a room for ~’로 묵을 때를 말해요.","‘tonight’은 오늘 밤이에요.","I need a room for two.","2인용 방이 필요해요."],
+"I need a room for tonight.":["‘for’ 뒤에 묵을 기간이나 이용할 사람 수를 말할 수 있어요.","‘tonight’은 오늘 밤이에요.","I need a room for two.","2인용 방이 필요해요."],
 "Where is the gate?":["‘gate’는 공항의 ‘탑승구’예요.","표에 적힌 번호를 확인해요.","Where is Gate 5?","5번 탑승구가 어디예요?"],
 "May I see your passport?":["직원이 여권을 보여 달라고 할 때 해요.","들으면 ‘Here you are.’ 하고 건네요.","May I see your ticket?","표를 보여 주시겠어요?"],
 "I'm here for five days.":["‘for + 기간’은 ‘~ 동안’이에요.","입국 심사에서 자주 답해요.","I'm here for a week.","일주일 있을 거예요."],
@@ -1635,7 +1689,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "Bye for now.":["‘for now’는 ‘지금은 이만’이에요.","곧 다시 볼 때 써요.","That's all for now.","지금은 여기까지예요."],
 "Have a great evening.":["‘Have a great ~’로 좋은 시간을 빌어요.","‘evening’은 저녁이에요.","Have a great weekend.","즐거운 주말 보내세요."],
 "Say hi to Tom.":["‘Say hi to ~’는 ‘~에게 안부 전해 줘’예요.","‘Say hello to ~’보다 편해요.","Say hi to your sister.","언니(누나)에게 안부 전해 줘."],
-"I hope you're well.":["‘I hope ~’는 ‘~이길 바라요’예요.","‘well’은 건강하게 잘 지내는이에요.","I hope you're happy.","행복하길 바라요."],
+"I hope you're well.":["‘I hope ~’는 ‘~이길 바라요’예요.","‘well’은 ‘건강하게 잘 지내는’이라는 뜻이에요.","I hope you're happy.","행복하길 바라요."],
 "I feel dizzy.":["‘dizzy’는 ‘어지러운’이에요.","‘I feel ~’로 몸 느낌을 말해요.","I feel cold.","추워요."],
 "I'm upset.":["‘upset’은 ‘속상한’이에요.","화남과 슬픔이 섞인 기분이에요.","Don't be upset.","속상해하지 마세요."],
 "I'm relieved.":["‘relieved’는 ‘안심한’이에요.","걱정하던 일이 풀렸을 때 써요.","I'm so relieved.","정말 다행이에요."],
@@ -1650,7 +1704,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "I'm vegetarian.":["‘vegetarian’은 ‘채식주의자’예요.","식당에서 미리 말하면 좋아요.","Is it vegetarian?","채식 음식인가요?"],
 "Can I have a fork?":["‘Can I have ~?’로 필요한 것을 부탁해요.","‘fork’는 포크예요.","Can I have a spoon?","숟가락 좀 주시겠어요?"],
 "Some napkins, please.":["‘Some ~, please’는 ‘~ 좀 주세요’예요.","‘napkins’는 냅킨 여러 장이에요.","Some water, please.","물 좀 주세요."],
-"Is it spicy?":["‘Is it ~?’로 맛을 물어요.","‘spicy’는 매운이에요.","Is it sweet?","단가요?"],
+"Is it spicy?":["‘Is it ~?’로 맛을 물어요.","‘spicy’는 ‘매운’이라는 뜻이에요.","Is it sweet?","단가요?"],
 "It smells good.":["‘smell’은 ‘냄새가 나다’예요.","끝에 ‘s’를 붙여 ‘It smells’라고 해요.","It tastes good.","맛있어요."],
 "I'm still hungry.":["‘still’(아직)을 ‘I'm’ 뒤에 넣어요.","더 먹고 싶을 때 써요.","I'm still thirsty.","아직 목말라요."],
 "Rice, please.":["음식 이름 + ‘please’만으로 주문돼요.","‘rice’ 앞에는 ‘a’를 안 붙여요.","Bread, please.","빵 주세요."],
@@ -1669,12 +1723,12 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "I don't need a bag.":["‘I don't need ~’는 ‘~은 필요 없어요’예요.","장바구니가 있을 때 말해요.","I don't need a receipt.","영수증은 필요 없어요."],
 "I like dancing.":["‘like ~ing’로 좋아하는 활동을 말해요.","‘dancing’은 춤추기예요.","I like walking.","저는 걷기를 좋아해요."],
 "I enjoy swimming.":["‘enjoy’ 뒤에는 ‘ing’ 모양이 와요.","‘swimming’은 ‘m’을 두 번 써요.","I enjoy reading.","저는 독서를 즐겨요."],
-"I can ride a bike.":["‘I can ~’은 ‘~할 수 있어요’예요.","‘ride a bike’는 자전거를 타다예요.","I can swim.","저는 수영할 수 있어요."],
+"I can ride a bike.":["‘I can ~’은 ‘~할 수 있어요’예요.","‘ride a bike’는 ‘자전거를 타다’라는 뜻이에요.","I can swim.","저는 수영할 수 있어요."],
 "Do you play games?":["‘play games’는 ‘게임을 하다’예요.","‘Yes, I do.’로 답해요.","Do you play sports?","운동하세요?"],
 "I often watch movies.":["‘often’은 ‘자주’예요.","‘movies’는 영화 여러 편이에요.","I often read books.","저는 책을 자주 읽어요."],
 "I like drawing pictures.":["‘draw’는 선으로 ‘그리다’예요.","물감으로 칠하는 것은 ‘paint’예요.","I draw every day.","저는 매일 그림을 그려요."],
-"I want to go camping.":["‘I want to ~’는 ‘~하고 싶어요’예요.","‘go camping’은 캠핑 가다예요.","I want to go home.","집에 가고 싶어요."],
-"I go fishing on weekends.":["‘go fishing’은 ‘낚시 가다’예요.","‘go + ~ing’는 ~하러 가다예요.","I go swimming on weekends.","주말에 수영하러 가요."],
+"I want to go camping.":["‘I want to ~’는 ‘~하고 싶어요’예요.","‘go camping’은 ‘캠핑 가다’라는 뜻이에요.","I want to go home.","집에 가고 싶어요."],
+"I go fishing on weekends.":["‘go fishing’은 ‘낚시 가다’예요.","‘go’ 뒤에 ‘~ing’ 말을 넣으면 ‘~하러 가다’라는 뜻이에요.","I go swimming on weekends.","주말에 수영하러 가요."],
 "This song is nice.":["‘This ~ is nice’로 좋다고 말해요.","‘song’은 노래예요.","This cafe is nice.","이 카페 좋네요."],
 "I have a free day.":["‘free day’는 일정 없는 ‘쉬는 날’이에요.","약속을 잡을 때 알려 줘요.","I have a free hour.","한 시간 여유가 있어요."],
 "I'm looking for this address.":["‘look for’는 ‘찾다’예요.","주소를 보여 주며 말해요.","I'm looking for the bank.","은행을 찾고 있어요."],
@@ -1689,7 +1743,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "It's on the third floor.":["층은 ‘on the ~ floor’로 말해요.","‘third’는 세 번째예요.","It's on the second floor.","2층에 있어요."],
 "May I speak to Tom?":["‘May I speak to ~?’는 전화에서 사람을 찾는 말이에요.","이름을 뒤에 넣어요.","May I speak to Mina?","미나와 통화할 수 있을까요?"],
 "This is Mina speaking.":["전화에서는 ‘This is ~’로 나를 밝혀요.","‘I'm ~’보다 전화에 자연스러워요.","This is Tom speaking.","저 톰이에요."],
-"He's not here now.":["‘He's’는 ‘He is’를 줄인 말이에요.","‘not’은 ‘없어요’의 뜻을 만들어요.","She's not here now.","그녀는 지금 없어요."],
+"He's not here now.":["‘He's’는 ‘He is’를 줄인 말이에요.","‘not’은 ‘아니다’라는 뜻을 더해요. ‘not here’는 ‘여기 없다’예요.","She's not here now.","그녀는 지금 없어요."],
 "I'll call back.":["‘call back’은 ‘다시 전화하다’예요.","통화가 어려울 때 써요.","Can you call back later?","나중에 다시 전화해 주시겠어요?"],
 "Text me later.":["‘Text me’는 ‘나에게 문자해’예요.","친한 사이에 편하게 써요.","Call me later.","나중에 전화해."],
 "My screen is broken.":["‘broken’은 ‘깨진, 고장 난’이에요.","수리점에서 써요.","My camera is broken.","카메라가 고장 났어요."],
@@ -1712,7 +1766,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "I can't find my key.":["‘find’는 ‘찾아내다’예요.","‘look for’는 찾아보는 중이에요.","I can't find my bag.","가방을 못 찾겠어요."],
 "I'm locked out.":["‘locked out’은 ‘문이 잠겨 밖에 있는’이에요.","열쇠를 안에 두었을 때 써요.","He's locked out.","그는 문이 잠겨 못 들어가요."],
 "Watch out!":["‘Watch out’은 ‘위험해, 조심해!’예요.","급하게 알릴 때 크게 말해요.","Watch out for cars.","차 조심해요."],
-"Don't touch that.":["‘Don't’ 뒤에 동작을 넣어 말려요.","‘touch’는 만지다예요.","Don't open that.","그거 열지 마세요."],
+"Don't touch that.":["‘Don't’ 뒤에 동작을 넣어 말려요.","‘touch’는 ‘만지다’라는 뜻이에요.","Don't open that.","그거 열지 마세요."],
 "There was an accident.":["‘There was ~’는 ‘~이 있었어요’예요.","‘accident’는 사고예요.","There was a fire.","불이 났었어요."],
 "I need your help.":["‘I need your ~’로 상대의 것을 부탁해요.","‘help’는 도움이에요.","I need your advice.","당신의 조언이 필요해요."],
 "Can anyone speak Korean?":["‘anyone’은 ‘누구든’이에요.","‘speak’는 말을 할 줄 안다는 뜻이에요.","Can anyone help me?","누가 저 좀 도와줄 수 있나요?"],
@@ -1725,7 +1779,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "The wind is strong.":["‘strong’은 ‘센, 강한’이에요.","‘wind’는 바람이에요.","The sun is strong.","햇볕이 강해요."],
 "The sun is out.":["‘out’은 여기서 ‘나와 있는’이에요.","비나 흐린 뒤에 써요.","The stars are out.","별이 떴어요."],
 "It stopped raining.":["‘stopped ~ing’는 ‘~하던 것이 멈췄어요’예요.","‘stopped’는 ‘p’를 두 번 써요.","It stopped snowing.","눈이 그쳤어요."],
-"What a lovely day!":["‘What a ~!’는 ‘정말 ~네!’ 하는 감탄이에요.","‘lovely’는 아주 좋은이에요.","What a beautiful flower!","정말 예쁜 꽃이네!"],
+"What a lovely day!":["‘What a ~!’는 ‘정말 ~네!’ 하는 감탄이에요.","‘lovely’는 ‘아주 좋은’이라는 뜻이에요.","What a beautiful flower!","정말 예쁜 꽃이네!"],
 "Wear a warm coat.":["‘Wear’는 ‘입다’예요.","‘coat’는 코트예요.","Wear a hat.","모자를 쓰세요."],
 "Can I use this?":["‘this’는 손에 든 것이나 가까운 것을 가리켜요.","쓰기 전에 먼저 물어요.","Can I eat this?","이거 먹어도 될까요?"],
 "Can you hold this?":["‘hold’는 ‘들고 있다’예요.","손이 모자랄 때 부탁해요.","Can you hold my bag?","제 가방 좀 들어 주실래요?"],
@@ -1734,16 +1788,16 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "Your home is lovely.":["‘lovely’는 ‘예쁜, 멋진’이에요.","집에 초대받았을 때 칭찬해요.","Your garden is lovely.","정원이 예뻐요."],
 "May I use your restroom?":["‘restroom’은 공공장소 화장실에 많이 써요.","집에서는 ‘bathroom’도 자연스러워요.","Where is the restroom?","화장실이 어디예요?"],
 "Can I have a minute?":["‘a minute’는 ‘잠깐’이에요.","말을 걸기 전에 양해를 구해요.","Do you have a minute?","잠깐 시간 있어요?"],
-"Please keep quiet.":["‘keep + 상태’는 그 상태를 ‘유지하다’예요.","‘quiet’은 조용한이에요.","Please keep this clean.","이곳을 깨끗이 해 주세요."],
+"Please keep quiet.":["‘keep + 상태’는 그 상태를 ‘유지하다’예요.","‘quiet’은 ‘조용한’이라는 뜻이에요.","Please keep this clean.","이것을 깨끗하게 유지해 주세요."],
 "Can you lend me a pen?":["‘lend me’는 ‘나에게 빌려주다’예요.","‘borrow’(빌려 오다)와 반대예요.","Can you lend me some money?","돈 좀 빌려줄래요?"],
 "Go ahead.":["‘Go ahead’는 ‘먼저 하세요, 그러세요’예요.","양보하거나 허락할 때 써요.","Sure, go ahead.","그럼요, 하세요."],
 "I take the bus.":["‘take the bus’는 ‘버스를 타다’예요.","평소 이용하는 것을 말해요.","I take the train.","저는 기차를 타요."],
 "Where is the ticket office?":["‘ticket office’는 ‘매표소’예요.","‘office’는 여기서 창구예요.","Where is the ticket machine?","표 파는 기계가 어디예요?"],
 "Can I get a map?":["‘Can I get ~?’으로 받을 수 있는지 물어요.","‘map’은 지도예요.","Can I get a menu?","메뉴판 받을 수 있나요?"],
-"Does this train stop here?":["‘Does this train ~?’로 열차에 관해 물어요.","‘stop here’는 여기 서다예요.","Does this bus stop here?","이 버스 여기 서나요?"],
+"Does this train stop here?":["‘Does this train ~?’로 열차에 관해 물어요.","‘stop here’는 ‘여기 서다’라는 뜻이에요.","Does this bus stop here?","이 버스 여기 서나요?"],
 "The bus is late.":["‘late’는 ‘늦은’이에요.","‘The ~ is late’로 지연을 말해요.","The train is late.","열차가 늦어요."],
 "Which platform is it?":["‘platform’은 ‘승강장’이에요.","‘Which’로 어느 곳인지 물어요.","Which gate is it?","몇 번 탑승구예요?"],
-"I got on the wrong bus.":["‘got on’은 ‘탔다’예요.","‘wrong’은 잘못된이에요.","I got on the right bus.","버스를 맞게 탔어요."],
+"I got on the wrong bus.":["‘got on’은 ‘탔다’예요.","‘wrong’은 ‘잘못된’이라는 뜻이에요.","I got on the right bus.","버스를 맞게 탔어요."],
 "Please drive carefully.":["‘carefully’는 ‘조심해서’예요.","‘careful’에 ‘ly’를 붙였어요.","Please listen carefully.","잘 들어 주세요."],
 "How often does it come?":["‘How often’은 ‘얼마나 자주’예요.","버스 간격을 물을 때 써요.","How often do you exercise?","얼마나 자주 운동해요?"],
 "Where can I rent a car?":["‘rent’는 돈을 내고 ‘빌리다’예요.","‘a car’는 차 한 대예요.","I want to rent a bike.","자전거를 빌리고 싶어요."],
@@ -1756,7 +1810,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "Where can I exchange money?":["‘exchange money’는 ‘환전하다’예요.","‘Where can I ~?’로 장소를 물어요.","Where can I buy a ticket?","표는 어디서 사요?"],
 "I lost my ticket.":["‘lost’ 뒤에 잃은 것을 넣어요.","역 직원에게 알릴 때 써요.","I lost my receipt.","영수증을 잃어버렸어요."],
 "The key doesn't work.":["‘key’는 ‘열쇠, 카드 키’예요.","‘doesn't work’는 안 된다는 말이에요.","The light doesn't work.","전등이 안 켜져요."],
-"We had a nice trip.":["‘had’는 지난 일이에요.","‘a nice trip’은 즐거운 여행이에요.","We had a nice dinner.","우리는 저녁을 맛있게 먹었어요."]};
+"We had a nice trip.":["‘had’는 지난 일을 말할 때 ‘have’ 대신 써요.","‘a nice trip’은 즐거운 여행이에요.","We had a nice dinner.","우리는 저녁을 맛있게 먹었어요."]};
 let current = -1;
 let last = null;
 const $ = id => document.getElementById(id);
@@ -1768,8 +1822,23 @@ function pickRandom(){
   try { localStorage.setItem("englishOneLineLast", String(choice)); } catch(e) {}
   render();
 }
+// 복습 모드: 날짜를 선택했을 때의 문장 번호 목록 (일반 공부는 null)
+let reviewSet=null;
+function renderReviewBar(){
+  $("reviewBar").hidden=!reviewSet;
+  if(!reviewSet) return;
+  const [,month,day]=reviewSet.day.split("-").map(Number);
+  $("reviewLabel").textContent=`${month}월 ${day}일 복습 · ${reviewSet.position+1} / ${reviewSet.numbers.length}`;
+}
 function move(step){
-  current=(current+step+sentences.length)%sentences.length;
+  if(reviewSet){
+    const count=reviewSet.numbers.length;
+    reviewSet.position=(reviewSet.position+step+count)%count;
+    current=reviewSet.numbers[reviewSet.position]-1;
+    renderReviewBar();
+  }else{
+    current=(current+step+sentences.length)%sentences.length;
+  }
   last=current;
   try { localStorage.setItem("englishOneLineLast", String(current)); } catch(e) {}
   render();
@@ -1796,6 +1865,7 @@ function renderExplanation(){
   box.append(list,extra);
 }
 function render(){
+  if(current!==skipRecord) skipRecord=null;
   renderExplanation();
   const [english,meaning,pronunciation] = sentences[current];
   $("english").replaceChildren();
@@ -1812,6 +1882,7 @@ function render(){
   $("pronunciation").textContent=pronunciation;
   $("number").textContent=`ENGLISH ${String(current+1).padStart(3,"0")} / ${sentences.length}`;
   $("counter").textContent=`${sentences.length}문장`;
+  recordView();
 }
 function showWord(token,info){
   $("wordText").textContent=token.replace(/[.,!?]/g,"");
@@ -1865,6 +1936,7 @@ $("start").addEventListener("click",()=>{
   $("cover").hidden=true;
   $("study").hidden=false;
   window.scrollTo(0,0);
+  recordView();
 });
 $("explainToggle").addEventListener("click",()=>{explainOpen=!explainOpen;renderExplanation();});
 $("listen").addEventListener("click",speak);
@@ -1908,6 +1980,174 @@ $("next").addEventListener("click",()=>{
   $("status").textContent="다음 문장이에요. 소리 내어 읽어 보세요!";
   speak();
 });
+// 공부 기록: {"YYYY-MM-DD":[문장 번호, ...]} — 기기의 현지 날짜 기준
+const LOG_KEY="englishOneLineStudyLog";
+let studyLog={};
+let storageOk=true;
+function dateKey(date){
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+}
+let writeFailed=false;
+let skipRecord=null; // 초기화할 때 화면에 있던 문장
+function loadLog(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(LOG_KEY)||"{}");
+    if(!writeFailed) studyLog={};
+    for(const [day,list] of Object.entries(saved||{})){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Array.isArray(list)) continue;
+      const numbers=list.filter(n=>Number.isInteger(n)&&n>=1&&n<=sentences.length);
+      studyLog[day]=[...new Set([...(studyLog[day]||[]),...numbers])];
+    }
+  }catch(e){storageOk=false;}
+}
+function addRecord(){
+  if(current===skipRecord) return;
+  skipRecord=null;
+  loadLog();
+  const day=dateKey(new Date());
+  const list=studyLog[day]||(studyLog[day]=[]);
+  if(list.includes(current+1)) return;
+  list.push(current+1);
+  try{localStorage.setItem(LOG_KEY,JSON.stringify(studyLog));storageOk=true;writeFailed=false;}catch(e){storageOk=false;writeFailed=true;}
+}
+// 공부 화면에 영어 문장이 보일 때만 기록
+function recordView(){
+  if($("study").hidden||document.visibilityState==="hidden"||$("english").classList.contains("concealed")) return;
+  addRecord();
+}
+let calMonth;
+let calSelected;
+function renderCalendar(){
+  const year=calMonth.getFullYear(), month=calMonth.getMonth();
+  const today=dateKey(new Date());
+  $("calTitle").textContent=`${year}년 ${month+1}월`;
+  const grid=$("calGrid");
+  grid.replaceChildren();
+  ["일","월","화","수","목","금","토"].forEach(name=>{
+    const cell=document.createElement("div");
+    cell.className="cal-week";
+    cell.textContent=name;
+    grid.append(cell);
+  });
+  for(let i=0;i<calMonth.getDay();i++) grid.append(document.createElement("div"));
+  const days=new Date(year,month+1,0).getDate();
+  for(let d=1;d<=days;d++){
+    const key=dateKey(new Date(year,month,d));
+    const count=studyLog[key]?.length||0;
+    const button=document.createElement("button");
+    button.type="button";
+    button.textContent=d;
+    button.dataset.day=key;
+    if(count) button.classList.add("studied");
+    if(key===today) button.classList.add("today");
+    button.setAttribute("aria-pressed",String(key===calSelected));
+    button.setAttribute("aria-label",`${month+1}월 ${d}일${count?`, 기록 ${count}문장`:""}`);
+    button.addEventListener("click",()=>{
+      calSelected=key;
+      renderCalendar();
+      $("calGrid").querySelector(`[data-day="${key}"]`).focus({preventScroll:true});
+      $("calDay").scrollIntoView({block:"nearest"});
+    });
+    grid.append(button);
+  }
+  renderDay();
+  $("calStatus").textContent=storageOk?"":"이 화면에서는 기록을 저장할 수 없어요. 앱을 닫으면 기록이 사라질 수 있어요.";
+}
+function renderDay(){
+  const box=$("calDay");
+  box.replaceChildren();
+  box.hidden=!calSelected;
+  if(!calSelected) return;
+  const [y,m,d]=calSelected.split("-").map(Number);
+  const numbers=[...(studyLog[calSelected]||[])].sort((a,b)=>a-b);
+  const heading=document.createElement("h3");
+  heading.textContent=`${y}년 ${m}월 ${d}일${numbers.length?` · ${numbers.length}문장`:""}`;
+  box.append(heading);
+  if(!numbers.length){
+    const empty=document.createElement("p");
+    empty.textContent="이날은 공부 기록이 없어요";
+    box.append(empty);
+    return;
+  }
+  numbers.forEach((n,position)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    const number=document.createElement("span");
+    number.textContent=String(n).padStart(3,"0");
+    const text=document.createElement("span");
+    text.lang="en";
+    text.textContent=sentences[n-1][0];
+    button.append(number,text);
+    button.addEventListener("click",()=>review({day:calSelected,numbers:[...numbers],position}));
+    box.append(button);
+  });
+}
+function review(set){
+  $("calendarBox").close();
+  stopSpeech();
+  reviewSet=set;
+  renderReviewBar();
+  const index=set.numbers[set.position]-1;
+  current=index;
+  last=index;
+  try { localStorage.setItem("englishOneLineLast", String(index)); } catch(e) {}
+  render();
+  addRecord(); // 직접 열어 본 문장은 영어를 숨긴 상태여도 기록
+  $("status").textContent="복습할 문장이에요. 다시 따라 해 보세요!";
+  window.scrollTo(0,0);
+}
+$("reviewEnd").addEventListener("click",()=>{
+  reviewSet=null;
+  renderReviewBar();
+  $("status").textContent="복습을 끝냈어요. 이전·다음 버튼은 전체 문장을 이동해요.";
+});
+function clearRecords(){
+  studyLog={};
+  writeFailed=false;
+  skipRecord=current;
+  reviewSet=null;
+  renderReviewBar();
+}
+$("resetOpen").addEventListener("click",()=>$("resetBox").showModal());
+$("resetCancel").addEventListener("click",()=>$("resetBox").close());
+$("resetBox").addEventListener("click",e=>{if(e.target===$("resetBox")) $("resetBox").close();});
+$("resetOk").addEventListener("click",()=>{
+  $("resetBox").close();
+  try{localStorage.removeItem(LOG_KEY);storageOk=true;}
+  catch(e){$("calStatus").textContent="기록을 삭제하지 못했어요.";return;}
+  clearRecords();
+  renderCalendar();
+  $("calStatus").textContent="공부 기록을 초기화했어요.";
+});
+// 같은 앱을 연 다른 창에서 초기화한 경우
+window.addEventListener("storage",e=>{
+  if(e.key!==LOG_KEY||e.newValue!==null) return;
+  clearRecords();
+  if($("calendarBox").open) renderCalendar();
+});
+$("calendarOpen").addEventListener("click",()=>{
+  stopSpeech();
+  loadLog();
+  const now=new Date();
+  calMonth=new Date(now.getFullYear(),now.getMonth(),1);
+  calSelected=dateKey(now);
+  renderCalendar();
+  $("calendarBox").showModal();
+  $("calendarBox").scrollTop=0;
+});
+function shiftMonth(step){
+  calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+step,1);
+  calSelected=null;
+  renderCalendar();
+}
+$("calPrev").addEventListener("click",()=>shiftMonth(-1));
+$("calNext").addEventListener("click",()=>shiftMonth(1));
+$("calClose").addEventListener("click",()=>$("calendarBox").close());
+$("calendarBox").addEventListener("click",e=>{if(e.target===$("calendarBox")) $("calendarBox").close();});
+$("toggleEnglish").addEventListener("click",recordView);
+// 다른 날 앱으로 돌아와 문장을 다시 보면 그 날짜에 기록
+document.addEventListener("visibilitychange",recordView);
+loadLog();
 if(sentences.length!==545) console.error("문장 수 확인 필요:",sentences.length);
 try{
   const saved=Number(localStorage.getItem("englishOneLineLast"));
