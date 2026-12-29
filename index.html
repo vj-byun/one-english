@@ -58,6 +58,8 @@ dialog::backdrop{background:#17203366}
 .explain li+li{margin-top:6px}
 .explain .example{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .explain .example strong{display:block}
+.explain .kind{margin:0 0 10px;padding:8px 11px;background:#d5f5ea;border-radius:10px;font-weight:700}
+.explain .more-title{margin:12px 0 6px;padding-top:12px;border-top:1px solid var(--line);font-weight:800;font-size:13px;color:var(--muted)}
 .calendar{width:min(100% - 24px,400px);max-height:88vh;max-height:88dvh;overflow:auto}
 .calbox{padding:18px 14px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
@@ -83,6 +85,27 @@ dialog::backdrop{background:#17203366}
 .confirm p{margin:0 0 18px;font-size:16px;line-height:1.7;word-break:keep-all}
 .confirm .actions button{border:2px solid #9fc0f5}
 .confirm .actions #resetOk{background:#b3261e;border-color:#b3261e;color:white}
+.voice{display:flex;gap:8px;margin-top:23px}
+.voice button{min-width:0;margin-top:0;padding:14px 6px;font-size:15px;line-height:1.4;word-break:keep-all}
+.voice .listen{flex:1.45}
+.voice .speak{flex:1;background:#d5f5ea;color:var(--ink);border:2px solid #9fc0f5}
+.practice{display:flex;align-items:center;gap:12px;margin-top:16px;text-align:left}
+.ring{flex:none;width:68px;height:68px}
+.ring text{font-size:17px;font-weight:800;fill:var(--ink)}
+.practice-text{font-size:13px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.practice-text strong{display:block;color:var(--ink);font-size:14px}
+.done-count{display:block;color:#426ee6;font-size:14px;font-weight:800}
+.speak-status{margin-top:10px;font-size:14px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.speak-status:empty{display:none}
+.reward{margin-top:12px;padding:10px;background:#d5f5ea;border:2px solid #9fc0f5;border-radius:16px}
+.reward[hidden]{display:none}
+.stars{font-size:26px;letter-spacing:4px;line-height:1.3}
+.reward-text{font-size:15px;font-weight:800;line-height:1.5;word-break:keep-all}
+.party{position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none}
+.fanfare{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);padding:18px 22px;background:var(--card);border:2px solid #9fc0f5;border-radius:24px;box-shadow:0 8px 28px #1b2b4830;font-size:52px;white-space:nowrap}
+.confetti{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}}
 button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
 .hint{text-align:center;margin-top:18px;line-height:1.6}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .12s,filter .12s}button:active{transform:scale(.98)}}
@@ -117,7 +140,21 @@ button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
   <div class="rule"></div>
   <div class="label">한국어 뜻</div>
   <div class="meaning" id="meaning">안녕하세요.</div>
-  <button class="listen" id="listen" type="button">🔊 영어 발음 듣기</button>
+  <div class="voice">
+    <button class="listen" id="listen" type="button">🔊 영어 발음 듣기</button>
+    <button class="speak" id="speakButton" type="button">🎤 말하기</button>
+  </div>
+  <div class="practice">
+    <svg class="ring" viewBox="0 0 72 72" role="img" id="ring" aria-label="말하기 연습 진행률 0%">
+      <path d="M36 8a28 28 0 1 1-24.2 14" fill="none" stroke="#dce8fd" stroke-width="7" stroke-linecap="round"/>
+      <path id="ringFill" d="M36 8a28 28 0 1 1-24.2 14" fill="none" stroke="#426ee6" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" visibility="hidden"/>
+      <path d="M5 30l5-17 12 11z" fill="#6f97ee"/>
+      <text id="ringText" x="36" y="42" text-anchor="middle">0%</text>
+    </svg>
+    <div class="practice-text"><strong id="practiceTitle">말하기 연습 0 / 3번</strong><span class="done-count" id="doneCount">말하기 완료 0회</span>말하기 연습 횟수예요. 발음 정확도는 평가하지 않아요. 음성은 외부 음성 인식 서비스로 전송될 수 있어요.</div>
+  </div>
+  <div class="reward" id="reward" role="status" hidden><div class="stars" id="stars" aria-hidden="true"></div><div class="reward-text" id="rewardText"></div></div>
+  <div class="speak-status" id="speakStatus" role="status"></div>
 </section>
 <div class="actions">
   <button id="toggleEnglish" type="button">영어 숨기기</button>
@@ -127,7 +164,7 @@ button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
   <button id="prev" type="button">⬅ 이전 문장</button>
   <button id="next" type="button">다음 문장 ➜</button>
 </div>
-<button class="explain-toggle" id="explainToggle" type="button" aria-expanded="false" aria-controls="explainBox">📖 문장 이해하기 ▼</button>
+<button class="explain-toggle" id="explainToggle" type="button" aria-expanded="false" aria-controls="explainBox">📖 문법 이해하기 ▼</button>
 <div class="explain" id="explainBox" hidden></div>
 <button class="explain-toggle" id="calendarOpen" type="button">📅 공부 기록</button>
 <p class="hint" id="status">영어 문장을 듣고 따라 해 보세요!</p>
@@ -161,7 +198,7 @@ button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
 </dialog>
 <dialog id="resetBox" class="confirm" aria-labelledby="resetText">
   <div class="calbox">
-    <p id="resetText">이 기기에 저장된 모든 날짜의 공부 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없어요.</p>
+    <p id="resetText">이 기기에 저장된 모든 날짜의 공부 기록과 문장별 말하기 완료 횟수를 삭제할까요? 삭제한 기록은 되돌릴 수 없어요.</p>
     <div class="actions">
       <button id="resetCancel" type="button">취소</button>
       <button id="resetOk" type="button">초기화</button>
@@ -1280,7 +1317,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "I'm fine.":["‘I'm’은 ‘I am’(나는 ~이다)을 줄인 말이에요.","‘fine’은 ‘괜찮은, 잘 지내는’이에요.","I'm fine, thank you.","잘 지내요, 감사합니다."],
 "I'm good, thanks.":["‘I'm good’은 ‘잘 지내요’라는 편한 대답이에요.","‘thanks’를 붙여 물어봐 준 것에 고마움을 전해요.","I'm good. And you?","잘 지내요. 당신은요?"],
 "And you?":["‘And you?’는 같은 질문을 상대에게 돌려주는 말이에요.","질문 전체를 다시 말하지 않아도 돼요.","I'm happy. And you?","저는 행복해요. 당신은요?"],
-"Nice to meet you.":["‘Nice to ~’는 ‘~해서 좋아요’라는 뜻이에요.","‘meet’(만나다)은 처음 만날 때 써요.","Nice to see you.","만나서 좋아요."],
+"Nice to meet you.":["‘Nice to ~’는 ‘~해서 좋아요’라는 뜻이에요.","‘meet’은 ‘만나다’라는 뜻이에요. ‘Nice to meet you’는 보통 처음 만났을 때 하는 인사예요.","Nice to see you.","만나서 좋아요."],
 "What's your name?":["‘What's’는 ‘What is’(~은 뭐예요)를 줄인 말이에요.","‘your name’은 ‘당신의 이름’이에요.","What's your job?","직업이 뭐예요?"],
 "My name is Tom.":["‘My name is ~’ 뒤에 내 이름을 넣어요.","‘Tom’ 자리만 바꾸면 내 소개가 돼요.","My name is Mina.","제 이름은 미나예요."],
 "Where are you from?":["‘Where’(어디)를 맨 앞에 두고 물어요.","‘from’은 ‘~에서 온’이에요. 문장 끝에 와요.","Where is he from?","그는 어디 출신이에요?"],
@@ -1314,7 +1351,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "I'm ready.":["‘ready’는 ‘준비된’이에요.","‘Are you ready?’로 상대에게 물을 수 있어요.","Are you ready?","준비됐어요?"],
 "Let's go.":["‘Let's ~’는 ‘같이 ~해요’라는 제안이에요.","‘go’는 ‘가다’예요.","Let's start.","시작해요."],
 "Wait a minute.":["‘Wait’(기다리다) + ‘a minute’(잠깐)이에요.","실제로 딱 1분이라는 뜻은 아니에요.","Wait here, please.","여기서 기다려 주세요."],
-"Come here, please.":["동작 말로 시작하면 ‘~하세요’가 돼요.","‘please’를 붙여야 명령처럼 들리지 않아요.","Look here, please.","여기 좀 보세요."],
+"Come here, please.":["동작 말로 시작하면 ‘~하세요’가 돼요.","‘please’를 붙이면 더 부드럽게 들려요.","Look here, please.","여기 좀 보세요."],
 "Follow me.":["‘Follow me’는 ‘저를 따라오세요’예요.","길을 안내할 때 써요.","Please follow me.","저를 따라오세요."],
 "What time is it?":["‘What time’은 ‘몇 시’예요.","시간을 말하는 문장에서는 ‘it’을 써요.","What time is lunch?","점심은 몇 시예요?"],
 "It's late.":["시간을 말할 때 ‘It's’로 시작해요.","여기서 ‘It’은 ‘그것’이라고 풀이하지 않아요.","It's early.","이른 시간이에요."],
@@ -1481,7 +1518,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "I'm cooking dinner.":["‘I'm ~ing’로 지금 하는 일을 말해요.","‘dinner’는 저녁 식사예요.","I'm cooking lunch.","점심을 만들고 있어요."],
 "I'm washing the dishes.":["‘wash the dishes’는 ‘설거지하다’예요.","‘dishes’는 접시들이에요.","I wash my hands.","저는 손을 씻어요."],
 "I'm cleaning my room.":["‘clean’은 ‘청소하다’예요.","‘my room’은 내 방이에요.","I'm cleaning the house.","집을 청소하고 있어요."],
-"I'm watching TV.":["‘watch’는 움직이는 것을 ‘보다’예요.","‘TV’ 앞에는 ‘the’를 보통 안 써요.","I'm watching a movie.","영화를 보고 있어요."],
+"I'm watching TV.":["watch는 TV나 경기 등을 주의해서 보다라는 뜻이에요.","‘TV’ 앞에는 ‘the’를 보통 안 써요.","I'm watching a movie.","영화를 보고 있어요."],
 "I'm taking a break.":["‘take a break’는 ‘잠깐 쉬다’예요.","일이나 공부 중에 써요.","I need a break.","좀 쉬어야겠어요."],
 "Did you sleep well?":["‘Did you ~?’는 지난 일을 ‘~했어요?’ 하고 물어요.","‘sleep well’은 ‘잘 자다’예요.","Did you eat well?","잘 먹었어요?"],
 "Did you have lunch?":["‘have lunch’는 ‘점심을 먹다’예요.","여기서 ‘have’는 ‘먹다’예요.","Did you have dinner?","저녁 먹었어요?"],
@@ -1499,7 +1536,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "I'll text you.":["‘text’는 ‘문자를 보내다’라는 동작 말이에요.","‘I'll’은 앞으로 하겠다는 뜻이에요.","Text me tonight.","오늘 밤에 문자 줘요."],
 "Who's calling, please?":["전화에서 누구인지 묻는 정중한 말이에요.","‘Who are you?’는 무례하게 들릴 수 있어요.","May I ask who's calling?","누구신지 여쭤봐도 될까요?"],
 "Hold on, please.":["‘Hold on’은 ‘잠깐 기다려요’예요.","전화에서 자주 써요.","Hold on a second.","잠깐만요."],
-"I can't hear you.":["‘can't’는 ‘~할 수 없다’예요.","‘hear’는 ‘들리다’예요.","I can't see you.","당신이 안 보여요."],
+"I can't hear you.":["‘can't’는 ‘~할 수 없다’예요.","‘hear’는 ‘듣다’, ‘can’t hear’는 ‘안 들려요’예요.","I can't see you.","당신이 안 보여요."],
 "Could you speak louder?":["‘Could you ~?’는 ‘Can you ~?’보다 공손해요.","‘louder’는 ‘더 크게’예요.","Could you speak slowly?","천천히 말해 주시겠어요?"],
 "You have the wrong number.":["잘못 건 전화에 하는 말이에요.","‘wrong’은 ‘틀린, 잘못된’이에요.","Sorry, wrong number.","죄송해요, 잘못 걸었어요."],
 "What's the password?":["‘What's the ~?’로 정보를 물어요.","와이파이를 쓸 때 유용해요.","What's the Wi-Fi password?","와이파이 비밀번호가 뭐예요?"],
@@ -1521,7 +1558,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "I'll try again.":["‘try again’은 ‘다시 해 보다’예요.","실수한 뒤에 써요.","Please try again.","다시 해 보세요."],
 "It was my pleasure.":["‘was’를 써서 지나간 일이 기뻤다고 해요.","감사 인사에 답할 때 써요.","It was nice to meet you.","만나서 반가웠어요."],
 "Thank you for your help.":["‘Thank you for ~’로 고마운 것을 말해요.","‘help’는 도움이에요.","Thank you for your time.","시간 내 주셔서 감사합니다."],
-"Thanks for coming.":["‘coming’은 ‘come(오다)’에 ‘ing’를 붙였어요.","손님에게 감사할 때 써요.","Thanks for calling.","전화해 줘서 고마워요."],
+"Thanks for coming.":["‘coming’은 ‘come(오다)’의 끝에 있는 e를 빼고 ing를 붙인 모양이에요.","손님에게 감사할 때 써요.","Thanks for calling.","전화해 줘서 고마워요."],
 "Sorry to bother you.":["‘bother’는 ‘귀찮게 하다’예요.","부탁하기 전에 먼저 말하면 공손해요.","Sorry to call so late.","늦게 전화해서 죄송해요."],
 "Can I sit here?":["‘Can I ~?’로 허락을 구해요.","‘sit’은 ‘앉다’라는 뜻이에요.","Can I stay here?","여기 있어도 될까요?"],
 "Is this seat taken?":["‘taken’은 ‘이미 임자가 있는’이에요.","앉기 전에 확인하는 말이에요.","Is this table taken?","이 테이블 사용 중인가요?"],
@@ -1603,7 +1640,7 @@ const explanations = {"Hello.":["‘Hello’는 누구에게나 쓸 수 있는 �
 "No onions, please.":["‘No + 재료’는 ‘~은 빼 주세요’예요.","‘onions’는 양파예요.","No ice, please.","얼음은 빼 주세요."],
 "Can I get some ice?":["‘Can I get ~?’은 ‘~ 좀 주시겠어요?’예요.","‘some’은 ‘약간’이에요.","Can I get some water?","물 좀 주시겠어요?"],
 "It's too salty.":["‘too salty’는 ‘너무 짠’이에요.","맛 말만 바꿔 쓸 수 있어요.","It's too sweet.","너무 달아요."],
-"Where is the fitting room?":["‘fitting room’은 ‘탈의실’이에요.","‘fitting’은 옷을 입어 보는 거예요.","Where is the elevator?","엘리베이터가 어디예요?"],
+"Where is the fitting room?":["‘fitting room’은 ‘탈의실’이에요.","‘fitting’은 옷이 맞는지 입어 보는 것을 말해요.","Where is the elevator?","엘리베이터가 어디예요?"],
 "Do you have this in black?":["‘in black’은 ‘검은색으로’예요.","색 이름만 바꿔 물어요.","Do you have this in white?","이거 흰색 있나요?"],
 "Can I pay in cash?":["‘pay in cash’는 ‘현금으로 내다’예요.","카드는 ‘by card’라고 해요.","Can I pay by card?","카드로 내도 되나요?"],
 "It doesn't fit.":["‘fit’은 크기가 ‘맞다’예요.","색이나 모양이 어울리는 것은 ‘suit’예요.","It fits well.","잘 맞아요."],
@@ -1843,28 +1880,670 @@ function move(step){
   try { localStorage.setItem("englishOneLineLast", String(current)); } catch(e) {}
   render();
 }
+// 문장별 문법: [문장 종류, "말:역할:뜻;...", 덧붙임]
+const grammar = {
+"Hello.":["E","Hello:g:안녕하세요"],
+"Hi!":["E","Hi:g:안녕"],
+"Good morning.":["E","Good:x:좋은;morning:g:아침"],
+"Good afternoon.":["E","Good:x:좋은;afternoon:g:오후"],
+"Good evening.":["E","Good:x:좋은;evening:g:저녁"],
+"Good night.":["E","Good:x:좋은;night:g:밤"],
+"Goodbye.":["E","Goodbye:g:안녕히 가세요"],
+"See you later.":["E","See:v:보다;you:o:당신을;later:t:나중에","앞에 I'll(제가 ~할게요)이 생략된 인사예요."],
+"See you tomorrow.":["E","See:v:보다;you:o:당신을;tomorrow:t:내일"],
+"Take care.":["H","Take:v:갖다, 하다;care:o:조심, 돌봄","Take care는 두 단어가 함께 ‘조심해요’라는 뜻이에요."],
+"How are you?":["W","How:q:어떻게;are:b:지내다;you:s:당신은"],
+"I'm fine.":["S","I'm:z;fine:c:잘 지내는"],
+"I'm good, thanks.":["S","I'm:z;good:c:잘 지내는;thanks:g:고마워요"],
+"And you?":["E","And:j:그리고;you:s:당신은"],
+"Nice to meet you.":["E","Nice:c:좋은;to meet:x:만나게 되어;you:o:당신을","앞에 It's(그것은 ~이에요)가 생략되었어요."],
+"What's your name?":["W","What's:z;your name:s:당신의 이름"],
+"My name is Tom.":["S","My name:s:제 이름은;is:b:~이다;Tom:c:톰"],
+"Where are you from?":["W","Where:q:어디;are:b:~이다;you:s:당신은;from:x:~에서 온","from은 문장 끝에 와요."],
+"I'm from Korea.":["S","I'm:z;from Korea:c:한국 출신"],
+"How old are you?":["W","How old:q:몇 살;are:b:~이다;you:s:당신은"],
+"Thank you.":["E","Thank:v:감사하다;you:o:당신에게","앞에 I(나는)가 생략된 감사 표현이에요."],
+"Thanks a lot.":["E","Thanks:g:고마워요;a lot:h:많이"],
+"You're welcome.":["S","You're:z;welcome:c:환영받는, 천만에","You're welcome 전체가 ‘천만에요’라는 표현이에요."],
+"I'm sorry.":["S","I'm:z;sorry:c:미안한"],
+"No problem.":["E","No:x:없는;problem:g:문제"],
+"Excuse me.":["I","Excuse:v:봐주다, 용서하다;me:o:저를"],
+"It's okay.":["S","It's:z;okay:c:괜찮은"],
+"Don't worry.":["I","Don't:z;worry:v:걱정하다"],
+"That's great!":["S","That's:z;great:c:아주 좋은"],
+"Wonderful!":["A","Wonderful:g:멋져요","앞의 That's(그건 ~예요)가 생략된 감탄이에요."],
+"Yes, please.":["E","Yes:g:네;please:r:부탁해요"],
+"No, thank you.":["E","No:g:아니요;thank you:g:감사합니다"],
+"Of course.":["E","Of course:g:물론이죠"],
+"I don't know.":["S","I:s:나는;don't:z;know:v:알다"],
+"I understand.":["S","I:s:나는;understand:v:이해하다"],
+"I don't understand.":["S","I:s:나는;don't:z;understand:v:이해하다"],
+"Please speak slowly.":["I","Please:r:부디;speak:v:말하다;slowly:h:천천히"],
+"One more time, please.":["E","One more time:g:한 번 더;please:r:부탁해요"],
+"Can you help me?":["Y","Can:a:~해 줄 수 있다;you:s:당신은;help:v:돕다;me:o:저를"],
+"What does this mean?":["W","What:q:무엇을;does:a:질문을 만드는 말;this:s:이것은;mean:v:뜻하다"],
+"I am hungry.":["S","I:s:나는;am:b:~이다;hungry:c:배고픈"],
+"I am thirsty.":["S","I:s:나는;am:b:~이다;thirsty:c:목마른"],
+"I'm tired.":["S","I'm:z;tired:c:피곤한"],
+"I'm happy.":["S","I'm:z;happy:c:행복한"],
+"I'm busy.":["S","I'm:z;busy:c:바쁜"],
+"I'm ready.":["S","I'm:z;ready:c:준비된"],
+"Let's go.":["I","Let's:z;go:v:가다"],
+"Wait a minute.":["I","Wait:v:기다리다;a minute:t:잠깐"],
+"Come here, please.":["I","Come:v:오다;here:p:여기로;please:r:부탁해요"],
+"Follow me.":["I","Follow:v:따라오다;me:o:저를"],
+"What time is it?":["W","What time:q:몇 시;is:b:~이다;it:f:"],
+"It's late.":["S","It's:z:w;late:c:늦은"],
+"Have a nice day.":["H","Have:v:보내다, 갖다;a nice day:o:좋은 하루"],
+"Have a good weekend.":["H","Have:v:보내다, 갖다;a good weekend:o:좋은 주말"],
+"What's the weather like?":["W","What's:z;the weather:s:날씨가;like:x:~같은","What ~ like?가 함께 ‘어때요?’라는 뜻이에요."],
+"It's sunny today.":["S","It's:z:w;sunny:c:화창한;today:t:오늘"],
+"It's raining.":["S","It's:z:w;raining:v:비가 오고 있는","be동사 + ~ing는 지금 일어나는 일(현재진행)이에요."],
+"It's cold today.":["S","It's:z:w;cold:c:추운;today:t:오늘"],
+"It's hot today.":["S","It's:z:w;hot:c:더운;today:t:오늘"],
+"Where is the bathroom?":["W","Where:q:어디;is:b:있다;the bathroom:s:화장실은"],
+"Where is the station?":["W","Where:q:어디;is:b:있다;the station:s:역은"],
+"How much is this?":["W","How much:q:얼마;is:b:~이다;this:s:이것은"],
+"It's too expensive.":["S","It's:z;too:h:너무;expensive:c:비싼"],
+"Can I have this?":["Y","Can:a:~해도 되다;I:s:제가;have:v:받다, 갖다;this:o:이것을","그대로 풀면 ‘제가 이것을 받을 수 있을까요?’이고, 실제로는 상대에게 부탁하는 말이에요."],
+"I like this.":["S","I:s:나는;like:v:좋아하다;this:o:이것을"],
+"I don't like it.":["S","I:s:나는;don't:z;like:v:좋아하다;it:o:그것을"],
+"Where are you going?":["W","Where:q:어디로;are:b:~이다;you:s:당신은;going:v:가고 있는","be동사 + ~ing는 지금 하고 있는 일이에요."],
+"I'm going home.":["S","I'm:z;going:v:가고 있는;home:p:집으로"],
+"I'm lost.":["S","I'm:z;lost:c:길을 잃은"],
+"Turn left.":["I","Turn:v:돌다;left:p:왼쪽으로"],
+"Turn right.":["I","Turn:v:돌다;right:p:오른쪽으로"],
+"Go straight.":["I","Go:v:가다;straight:h:똑바로"],
+"Stop here, please.":["I","Stop:v:멈추다;here:p:여기에서;please:r:부탁해요"],
+"I need a taxi.":["S","I:s:나는;need:v:필요하다;a taxi:o:택시 한 대를"],
+"I have a reservation.":["S","I:s:나는;have:v:가지고 있다;a reservation:o:예약을"],
+"A table for two, please.":["E","A table:g:자리 하나;for two:x:두 사람용;please:r:부탁해요"],
+"Can I see the menu?":["Y","Can:a:~할 수 있다;I:s:제가;see:v:보다;the menu:o:메뉴를"],
+"I'd like some water.":["S","I'd:z;like:v:원하다;some water:o:물 좀"],
+"This is delicious.":["S","This:s:이것은;is:b:~이다;delicious:c:아주 맛있는"],
+"The bill, please.":["E","The bill:g:계산서;please:r:주세요"],
+"I'm just looking.":["S","I'm:z;just:h:그냥;looking:v:보고 있는","be동사 + ~ing는 지금 하는 중이라는 뜻이에요."],
+"Can I try it on?":["Y","Can:a:~해도 되다;I:s:제가;try:v:해 보다;it:o:그것을;on:x:몸에 걸쳐","try on(입어 보다)에서 it은 두 단어 사이에 와요."],
+"Do you take cards?":["Y","Do:a:질문을 만드는 말;you:s:당신은(가게는);take:v:받다;cards:o:카드를"],
+"I need some help.":["S","I:s:나는;need:v:필요하다;some help:o:약간의 도움을"],
+"Call the police.":["I","Call:v:부르다;the police:o:경찰을"],
+"Call an ambulance.":["I","Call:v:부르다;an ambulance:o:구급차를"],
+"I don't feel well.":["S","I:s:나는;don't:z;feel:v:느끼다;well:c:건강한"],
+"I have a headache.":["S","I:s:나는;have:v:가지고 있다;a headache:o:두통을"],
+"Where is the hospital?":["W","Where:q:어디;is:b:있다;the hospital:s:병원은"],
+"What are you doing?":["W","What:q:무엇을;are:b:~이다;you:s:당신은;doing:v:하고 있는","be동사 + ~ing는 지금 하고 있는 일이에요."],
+"I'm working.":["S","I'm:z;working:v:일하고 있는","be동사 + ~ing는 지금 하고 있는 일이에요."],
+"I'm studying English.":["S","I'm:z;studying:v:공부하고 있는;English:o:영어를","be동사 + ~ing는 지금 하고 있거나 일어나는 일(현재진행)이에요."],
+"I love music.":["S","I:s:나는;love:v:아주 좋아하다;music:o:음악을"],
+"Do you like coffee?":["Y","Do:a:질문을 만드는 말;you:s:당신은;like:v:좋아하다;coffee:o:커피를"],
+"Would you like some tea?":["Y","Would:a:공손함을 더하는 말;you:s:당신은;like:v:원하다;some tea:o:차 좀"],
+"Let's eat together.":["I","Let's:z;eat:v:먹다;together:h:함께"],
+"That's interesting.":["S","That's:z;interesting:c:흥미로운"],
+"Really?":["E","Really:g:정말"],
+"Are you sure?":["Y","Are:b:~이다;you:s:당신은;sure:c:확신하는"],
+"I think so.":["S","I:s:나는;think:v:생각하다;so:x:그렇게","so는 앞에서 나온 말을 대신해요."],
+"How's it going?":["W","How's:z;it:s:일이, 상황이;going:v:되어 가는","be동사 + ~ing는 지금 하고 있거나 일어나는 일(현재진행)이에요."],
+"Long time no see.":["E","Long:x:긴;time:g:시간;no see:x:못 만남","굳어진 인사라 보통 문법 순서와 달라요."],
+"How have you been?":["W","How:q:어떻게;have:a:지금까지를 나타내는 말;you:s:당신은;been:v:지내 왔다","have + been은 전부터 지금까지를 말해요(현재완료)."],
+"Have a good one.":["H","Have:v:보내다, 갖다;a good one:o:좋은 하루"],
+"Sweet dreams.":["E","Sweet:x:달콤한;dreams:g:꿈"],
+"Welcome!":["E","Welcome:g:환영해요"],
+"Please come in.":["I","Please:r:부디;come in:v:들어오다"],
+"Have a seat.":["I","Have:v:갖다;a seat:o:자리를","Have a seat은 ‘앉으세요’라는 뜻이에요."],
+"Make yourself at home.":["I","Make:v:만들다;yourself:o:당신 자신을;at home:c:집처럼 편한"],
+"Say hello to your family.":["I","Say:v:말하다;hello:o:안부 인사를;to your family:x:당신 가족에게"],
+"What do you do?":["W","What:q:무엇을;do:a:질문을 만드는 말;you:s:당신은;do:v:하다","앞의 do는 질문용, 뒤의 do는 ‘하다’예요."],
+"I'm a student.":["S","I'm:z;a student:c:학생"],
+"Where do you live?":["W","Where:q:어디에;do:a:질문을 만드는 말;you:s:당신은;live:v:살다"],
+"I live in Seoul.":["S","I:s:나는;live:v:살다;in Seoul:p:서울에"],
+"Do you have any brothers or sisters?":["Y","Do:a:질문을 만드는 말;you:s:당신은;have:v:가지고 있다;any brothers or sisters:o:형제나 자매를","or는 ‘또는’이에요."],
+"This is my friend.":["S","This:s:이 사람은;is:b:~이다;my friend:c:내 친구"],
+"What's your hobby?":["W","What's:z;your hobby:s:당신의 취미"],
+"I like reading books.":["S","I:s:나는;like:v:좋아하다;reading books:o:책 읽기를","이 문장에서는 동사에 붙은 -ing가 ‘~하기’라는 뜻으로 쓰였어요."],
+"I enjoy walking.":["S","I:s:나는;enjoy:v:즐기다;walking:o:걷기를","enjoy 뒤에는 ~ing 모양이 와요."],
+"What's your favorite food?":["W","What's:z;your favorite food:s:당신이 가장 좋아하는 음식"],
+"I appreciate it.":["S","I:s:나는;appreciate:v:감사히 여기다;it:o:그것을"],
+"That's very kind of you.":["S","That's:z;very:h:아주;kind:c:친절한;of you:x:당신이","of you는 친절한 사람이 누구인지 알려 줘요."],
+"My pleasure.":["E","My:x:나의;pleasure:g:기쁨","앞의 It's(그것은 ~이에요)가 생략되었어요."],
+"I'm sorry I'm late.":["S","I'm:z;sorry:c:미안한;I'm:z;late:c:늦은","두 문장을 이어 붙였고, 뒤 문장이 미안한 이유예요."],
+"It's my fault.":["S","It's:z;my fault:c:내 잘못"],
+"Never mind.":["I","Never:x:절대 ~않다;mind:v:신경 쓰다"],
+"Take your time.":["I","Take:v:가지다, 쓰다;your time:o:당신의 시간을"],
+"Good luck!":["E","Good:x:좋은;luck:g:행운"],
+"Congratulations!":["E","Congratulations:g:축하해요"],
+"Happy birthday!":["E","Happy:x:행복한;birthday:g:생일"],
+"Happy New Year!":["E","Happy:x:행복한;New Year:g:새해"],
+"Merry Christmas!":["E","Merry:x:즐거운;Christmas:g:크리스마스"],
+"Well done.":["E","Well:h:잘;done:g:해냈어요","‘잘 해냈어요’라는 뜻으로 굳어진 칭찬이에요. 주어 없이 이대로 써요."],
+"Good job!":["E","Good:x:좋은;job:g:일, 해낸 것"],
+"You can do it.":["S","You:s:당신은;can:a:~할 수 있다;do:v:하다;it:o:그것을"],
+"Don't give up.":["I","Don't:z;give up:v:포기하다"],
+"I'm proud of you.":["S","I'm:z;proud:c:자랑스러워하는;of you:x:당신을"],
+"Cheer up.":["I","Cheer up:v:기운 내다"],
+"I miss you.":["S","I:s:나는;miss:v:그리워하다;you:o:당신을"],
+"I love you.":["S","I:s:나는;love:v:사랑하다;you:o:당신을"],
+"I'm excited.":["S","I'm:z;excited:c:들뜬"],
+"I'm bored.":["S","I'm:z;bored:c:심심한"],
+"I'm sleepy.":["S","I'm:z;sleepy:c:졸린"],
+"I'm angry.":["S","I'm:z;angry:c:화난"],
+"I'm sad.":["S","I'm:z;sad:c:슬픈"],
+"I'm worried.":["S","I'm:z;worried:c:걱정하는"],
+"I'm nervous.":["S","I'm:z;nervous:c:긴장한"],
+"I'm full.":["S","I'm:z;full:c:배부른"],
+"I have a cold.":["S","I:s:나는;have:v:걸려 있다, 가지고 있다;a cold:o:감기를"],
+"I have a fever.":["S","I:s:나는;have:v:가지고 있다;a fever:o:열을"],
+"My stomach hurts.":["S","My stomach:s:내 배가;hurts:v:아프다","일반동사(be동사나 can 같은 조동사가 아닌 동사)의 현재형에서는, 주어가 he, she, it에 해당하면 동사에 보통 -s나 -es가 붙어요. My stomach(내 배)은 it에 해당해서, 이 문장에서는 hurt가 hurts가 돼요."],
+"I have a toothache.":["S","I:s:나는;have:v:가지고 있다;a toothache:o:치통을"],
+"I need some medicine.":["S","I:s:나는;need:v:필요하다;some medicine:o:약을 좀"],
+"Where is the pharmacy?":["W","Where:q:어디;is:b:있다;the pharmacy:s:약국은"],
+"Get well soon.":["H","Get:v:~이 되다;well:c:건강한;soon:t:빨리"],
+"What day is it today?":["W","What day:q:무슨 요일;is:b:~이다;it:f:;today:t:오늘"],
+"Today is Monday.":["S","Today:s:오늘은;is:b:~이다;Monday:c:월요일"],
+"What's the date today?":["W","What's:z;the date:s:날짜가;today:t:오늘"],
+"It's windy.":["S","It's:z:w;windy:c:바람 부는"],
+"It's snowing.":["S","It's:z:w;snowing:v:눈이 오고 있는","be동사 + ~ing는 지금 일어나는 일이에요."],
+"It's cloudy.":["S","It's:z:w;cloudy:c:흐린"],
+"Take an umbrella.":["I","Take:v:가져가다;an umbrella:o:우산을"],
+"How do I get there?":["W","How:q:어떻게;do:a:질문을 만드는 말;I:s:저는;get:v:가다, 도착하다;there:p:거기에"],
+"Is it far from here?":["Y","Is:b:~이다;it:k:앞에서 이야기한 장소를 가리킬 수 있어요. 예를 들어 역 이야기를 하다가 물으면 it은 ‘그 역’이에요. 가리키는 곳 없이 거리를 물을 때도 it을 쓰는데, 이때는 따로 해석하지 않아요.;far:c:먼;from here:x:여기에서"],
+"It's near here.":["S","It's:z;near:x:가까이에;here:p:여기"],
+"Where is the bus stop?":["W","Where:q:어디;is:b:있다;the bus stop:s:버스 정류장은"],
+"Which bus should I take?":["W","Which bus:q:어느 버스를;should:a:~해야 하다;I:s:제가;take:v:타다"],
+"One ticket, please.":["E","One ticket:g:표 한 장;please:r:주세요"],
+"What time does it leave?":["W","What time:q:몇 시에;does:a:질문을 만드는 말;it:s:그것은(차는);leave:v:출발하다"],
+"I missed the bus.":["S","I:s:나는;missed:v:놓쳤다;the bus:o:버스를","missed는 miss의 과거형(지난 일)이에요."],
+"Please take me to the airport.":["I","Please:r:부디;take:v:데려다주다;me:o:저를;to the airport:p:공항으로"],
+"Here is my passport.":["S","Here:p:여기;is:b:있다;my passport:s:제 여권이","Here is는 주어가 동사 뒤에 와요."],
+"I'm here on vacation.":["S","I'm:z;here:p:여기에;on vacation:x:휴가로"],
+"Check in, please.":["E","Check in:g:체크인, 수속;please:r:부탁해요"],
+"What time is checkout?":["W","What time:q:몇 시;is:b:~이다;checkout:s:체크아웃은"],
+"Is breakfast included?":["Y","Is:b:~이다;breakfast:s:아침 식사는;included:c:포함된"],
+"Can you take a picture?":["Y","Can:a:~해 줄 수 있다;you:s:당신은;take:v:찍다;a picture:o:사진을"],
+"I lost my bag.":["S","I:s:나는;lost:v:잃어버렸다;my bag:o:내 가방을","lost는 lose(잃어버리다)의 과거형이에요."],
+"May I take your order?":["Y","May:a:~해도 되다;I:s:제가;take:v:받다;your order:o:당신의 주문을"],
+"I'll have this one.":["S","I'll:z;have:v:먹다, 갖다;this one:o:이것을"],
+"What do you recommend?":["W","What:q:무엇을;do:a:질문을 만드는 말;you:s:당신은;recommend:v:추천하다"],
+"Not too spicy, please.":["E","Not:n:~않게;too:h:너무;spicy:c:매운;please:r:부탁해요","동사 없이 줄여 말한 부탁이에요."],
+"For here or to go?":["E","For here:x:여기서 먹기;or:j:아니면;to go:x:가져가기"],
+"To go, please.":["E","To go:x:가져가기(포장);please:r:부탁해요"],
+"Can I get a refill?":["Y","Can:a:~할 수 있다;I:s:제가;get:v:받다;a refill:o:리필을"],
+"Do you have a smaller size?":["Y","Do:a:질문을 만드는 말;you:s:당신은;have:v:가지고 있다;a smaller size:o:더 작은 사이즈를"],
+"Do you have another color?":["Y","Do:a:질문을 만드는 말;you:s:당신은;have:v:가지고 있다;another color:o:다른 색을"],
+"Can you give me a discount?":["Y","Can:a:~해 줄 수 있다;you:s:당신은;give:v:주다;me:o:저에게;a discount:o:할인을","give 뒤에 ‘누구에게 + 무엇을’ 순서로 와요."],
+"I'll take it.":["S","I'll:z;take:v:사다, 갖다;it:o:그것을"],
+"Can I get a receipt?":["Y","Can:a:~할 수 있다;I:s:제가;get:v:받다;a receipt:o:영수증을"],
+"Can I get a refund?":["Y","Can:a:~할 수 있다;I:s:제가;get:v:받다;a refund:o:환불을"],
+"May I ask you a question?":["Y","May:a:~해도 되다;I:s:제가;ask:v:묻다;you:o:당신에게;a question:o:질문 하나를"],
+"How do you say this in English?":["W","How:q:어떻게;do:a:질문을 만드는 말;you:s:사람들은;say:v:말하다;this:o:이것을;in English:h:영어로"],
+"Could you write it down?":["Y","Could:a:~해 주실 수 있다;you:s:당신은;write:v:쓰다;it:o:그것을;down:x:적어서","write down(적어 두다)에서 it은 두 단어 사이에 와요."],
+"I'll call you later.":["S","I'll:z;call:v:전화하다;you:o:당신에게;later:t:나중에"],
+"Keep in touch.":["I","Keep:v:유지하다;in touch:c:연락하는 상태"],
+"What does your family do on weekends?":["W","What:q:무엇을;does:a:질문을 만드는 말;your family:s:당신 가족은;do:v:하다;on weekends:t:주말마다","앞의 does는 질문을 만드는 말, 뒤의 do는 ‘하다’예요."],
+"I'll be right back.":["S","I'll:z;be:b:있다;right back:x:금방 돌아와"],
+"That sounds good.":["S","That:s:그것은;sounds:v:~하게 들리다;good:c:좋은"],
+"Have a safe trip.":["H","Have:v:갖다;a safe trip:o:안전한 여행을"],
+"I wake up early.":["S","I:s:나는;wake up:v:잠에서 깨다;early:t:일찍"],
+"I get up at seven.":["S","I:s:나는;get up:v:일어나다;at seven:t:7시에"],
+"I brush my teeth.":["S","I:s:나는;brush:v:닦다;my teeth:o:내 이를"],
+"I take a shower.":["S","I:s:나는;take:v:하다;a shower:o:샤워를"],
+"I skip breakfast.":["S","I:s:나는;skip:v:거르다;breakfast:o:아침 식사를"],
+"I go to work.":["S","I:s:나는;go:v:가다;to work:p:직장으로"],
+"I go to school.":["S","I:s:나는;go:v:가다;to school:p:학교에"],
+"I take the subway.":["S","I:s:나는;take:v:타다;the subway:o:지하철을"],
+"I finish work at six.":["S","I:s:나는;finish:v:끝내다;work:o:일을;at six:t:6시에"],
+"I'm on my way.":["S","I'm:z;on my way:x:가는 길에"],
+"I'm almost there.":["S","I'm:z;almost:h:거의;there:p:거기에"],
+"I'm still at home.":["S","I'm:z;still:x:아직;at home:p:집에"],
+"I'm cooking dinner.":["S","I'm:z;cooking:v:요리하고 있는;dinner:o:저녁을","be동사 + ~ing는 지금 하고 있는 일이에요."],
+"I'm washing the dishes.":["S","I'm:z;washing:v:씻고 있는;the dishes:o:접시를","be동사 + ~ing는 지금 하고 있는 일이에요."],
+"I'm cleaning my room.":["S","I'm:z;cleaning:v:청소하고 있는;my room:o:내 방을","be동사 + ~ing는 지금 하고 있는 일이에요."],
+"I'm watching TV.":["S","I'm:z;watching:v:보고 있는;TV:o:텔레비전을","be동사 + ~ing는 지금 하고 있는 일이에요."],
+"I'm taking a break.":["S","I'm:z;taking:v:취하고 있는;a break:o:휴식을","be동사 + ~ing는 지금 하고 있거나 일어나는 일(현재진행)이에요."],
+"Did you sleep well?":["Y","Did:a:지난 일을 묻는 말;you:s:당신은;sleep:v:자다;well:h:잘","Did 뒤의 동사는 원래 모양(sleep)을 써요."],
+"Did you have lunch?":["Y","Did:a:지난 일을 묻는 말;you:s:당신은;have:v:먹다;lunch:o:점심을","Did는 지난 일을 물을 때 쓰고, 뒤의 동사는 원래 모양(have)이에요."],
+"What did you do yesterday?":["W","What:q:무엇을;did:a:지난 일을 묻는 말;you:s:당신은;do:v:하다;yesterday:t:어제","앞의 did는 지난 일을 묻는 말, 뒤의 do는 ‘하다’예요."],
+"How was your day?":["W","How:q:어떻게;was:b:~였다;your day:s:당신의 하루는","was는 is의 과거형이에요."],
+"I had a great time.":["S","I:s:나는;had:v:가졌다, 보냈다;a great time:o:즐거운 시간을","had는 have의 과거형이에요."],
+"I stayed home.":["S","I:s:나는;stayed:v:머물렀다;home:p:집에","stayed는 stay + ed, 과거형이에요."],
+"I met my friend.":["S","I:s:나는;met:v:만났다;my friend:o:내 친구를","met은 meet의 과거형이에요."],
+"I watched a movie.":["S","I:s:나는;watched:v:봤다;a movie:o:영화를","watched는 watch + ed, 과거형이에요."],
+"I forgot my password.":["S","I:s:나는;forgot:v:잊었다;my password:o:내 비밀번호를","forgot은 forget의 과거형이에요."],
+"I left my phone at home.":["S","I:s:나는;left:v:두고 왔다;my phone:o:내 휴대폰을;at home:p:집에","left는 leave의 과거형이에요."],
+"My battery is low.":["S","My battery:s:내 배터리가;is:b:~이다;low:c:부족한"],
+"Can I borrow your charger?":["Y","Can:a:~할 수 있다;I:s:제가;borrow:v:빌리다;your charger:o:당신의 충전기를"],
+"Please send me a message.":["I","Please:r:부디;send:v:보내다;me:o:저에게;a message:o:메시지를"],
+"I'll text you.":["S","I'll:z;text:v:문자하다;you:o:당신에게"],
+"Who's calling, please?":["W","Who's:z;calling:v:전화하고 있는;please:r:실례지만","be동사 + ~ing는 지금 하고 있거나 일어나는 일(현재진행)이에요."],
+"Hold on, please.":["I","Hold on:v:기다리다;please:r:부탁해요"],
+"I can't hear you.":["S","I:s:나는;can't:z;hear:v:듣다;you:o:당신 말을"],
+"Could you speak louder?":["Y","Could:a:~해 주실 수 있다;you:s:당신은;speak:v:말하다;louder:h:더 크게","louder는 loud + er(더 ~하게)예요."],
+"You have the wrong number.":["S","You:s:당신은;have:v:가지고 있다;the wrong number:o:잘못된 번호를"],
+"What's the password?":["W","What's:z;the password:s:비밀번호가"],
+"The internet is slow.":["S","The internet:s:인터넷이;is:b:~이다;slow:c:느린"],
+"It doesn't work.":["S","It:s:그것은;doesn't:z;work:v:작동하다"],
+"Can you fix it?":["Y","Can:a:~해 줄 수 있다;you:s:당신은;fix:v:고치다;it:o:그것을"],
+"Let me check.":["I","Let:v:~하게 해 주다;me:o:저를;check:v:확인하다","let me + 동사는 ‘제가 ~해 볼게요’예요. 그대로 풀면 ‘제가 확인하게 해 주세요’예요."],
+"Let me think.":["I","Let:v:~하게 해 주다;me:o:저를;think:v:생각하다","let me + 동사는 ‘제가 ~해 볼게요’예요. 그대로 풀면 ‘제가 생각하게 해 주세요’예요."],
+"I have a question.":["S","I:s:나는;have:v:가지고 있다;a question:o:질문을"],
+"I have a meeting today.":["S","I:s:나는;have:v:가지고 있다;a meeting:o:회의를;today:t:오늘"],
+"Let's get started.":["I","Let's:z;get:v:~한 상태가 되다;started:c:시작된"],
+"Let's take a break.":["I","Let's:z;take:v:가지다;a break:o:휴식을"],
+"I agree with you.":["S","I:s:나는;agree:v:동의하다;with you:x:당신에게"],
+"That's a good idea.":["S","That's:z;a good idea:c:좋은 생각"],
+"I'm not sure.":["S","I'm:z;not:n:아닌;sure:c:확실한"],
+"It depends.":["S","It:s:그것은;depends:v:~에 달려 있다","주어가 It이라 depend에 s를 붙였어요."],
+"You're right.":["S","You're:z;right:c:맞는"],
+"I made a mistake.":["S","I:s:나는;made:v:했다, 만들었다;a mistake:o:실수를","made는 make의 과거형이에요."],
+"I'll try again.":["S","I'll:z;try:v:해 보다;again:h:다시"],
+"It was my pleasure.":["S","It:s:그것은;was:b:~였다;my pleasure:c:나의 기쁨","was는 is의 과거형이에요."],
+"Thank you for your help.":["E","Thank:v:감사하다;you:o:당신에게;for your help:x:도와주셔서","앞의 I(나는)가 생략되었어요."],
+"Thanks for coming.":["E","Thanks:g:고마워요;for coming:x:와 주셔서","for 뒤의 동사는 ~ing 모양이에요."],
+"Sorry to bother you.":["E","Sorry:c:미안한;to bother:x:귀찮게 해서;you:o:당신을","앞의 I'm(나는 ~이다)이 생략되었어요."],
+"Can I sit here?":["Y","Can:a:~해도 되다;I:s:제가;sit:v:앉다;here:p:여기에"],
+"Is this seat taken?":["Y","Is:b:~이다;this seat:s:이 자리는;taken:c:임자가 있는"],
+"Can I open the window?":["Y","Can:a:~해도 되다;I:s:제가;open:v:열다;the window:o:창문을"],
+"Please close the door.":["I","Please:r:부디;close:v:닫다;the door:o:문을"],
+"Turn on the light, please.":["I","Turn on:v:켜다;the light:o:불을;please:r:부탁해요"],
+"Turn off the TV.":["I","Turn off:v:끄다;the TV:o:텔레비전을"],
+"Be careful.":["I","Be:b:~한 상태이다;careful:c:조심하는"],
+"Watch your step.":["I","Watch:v:조심하다, 보다;your step:o:당신의 발걸음을"],
+"Don't be late.":["I","Don't:z;be:b:~한 상태이다;late:c:늦은"],
+"Hurry up!":["I","Hurry up:v:서두르다"],
+"Calm down.":["I","Calm down:v:진정하다"],
+"Are you okay?":["Y","Are:b:~이다;you:s:당신은;okay:c:괜찮은"],
+"What's wrong?":["W","What's:z;wrong:c:잘못된"],
+"What happened?":["W","What:s:무슨 일이;happened:v:일어났다","What이 주어라서 did 없이 바로 과거형이 와요."],
+"I feel better now.":["S","I:s:나는;feel:v:느끼다;better:c:더 나은;now:t:이제"],
+"I need to rest.":["S","I:s:나는;need:v:필요하다;to rest:o:쉬는 것이","to + 동사는 ‘~하는 것’이 돼요. 우리말로는 ‘쉬는 것이 필요해요’지만, 영어에서 to rest는 need의 목적어예요."],
+"My back hurts.":["S","My back:s:내 허리가;hurts:v:아프다","일반동사(be동사나 can 같은 조동사가 아닌 동사)의 현재형에서는, 주어가 he, she, it에 해당하면 동사에 보통 -s나 -es가 붙어요. My back(내 허리)은 it에 해당해서, 이 문장에서는 hurt가 hurts가 돼요."],
+"I have a sore throat.":["S","I:s:나는;have:v:가지고 있다;a sore throat:o:아픈 목을"],
+"Take this medicine after meals.":["I","Take:v:먹다(약);this medicine:o:이 약을;after meals:t:식사 후에"],
+"Drink plenty of water.":["I","Drink:v:마시다;plenty of water:o:충분한 물을"],
+"I exercise every day.":["S","I:s:나는;exercise:v:운동하다;every day:t:매일"],
+"I like to travel.":["S","I:s:나는;like:v:좋아하다;to travel:o:여행하는 것을","to + 동사는 ‘~하는 것’이 돼요."],
+"I'm learning to swim.":["S","I'm:z;learning:v:배우고 있는;to swim:o:수영하는 법을","be동사 + ~ing는 지금 하고 있거나 일어나는 일(현재진행)이에요."],
+"Can you play the piano?":["Y","Can:a:~할 수 있다;you:s:당신은;play:v:연주하다;the piano:o:피아노를"],
+"I play soccer on Sundays.":["S","I:s:나는;play:v:하다;soccer:o:축구를;on Sundays:t:일요일마다"],
+"What kind of music do you like?":["W","What kind of music:q:어떤 종류의 음악을;do:a:질문을 만드는 말;you:s:당신은;like:v:좋아하다"],
+"My favorite season is spring.":["S","My favorite season:s:내가 가장 좋아하는 계절은;is:b:~이다;spring:c:봄"],
+"The flowers are beautiful.":["S","The flowers:s:꽃들이;are:b:~이다;beautiful:c:아름다운","주어가 여러 개라 are를 써요."],
+"The sky is clear.":["S","The sky:s:하늘이;is:b:~이다;clear:c:맑은"],
+"It's getting dark.":["S","It's:z:w;getting:v:~해지고 있는;dark:c:어두운","be동사 + ~ing는 지금 하고 있거나 일어나는 일(현재진행)이에요."],
+"What's your phone number?":["W","What's:z;your phone number:s:당신의 전화번호"],
+"How long does it take?":["W","How long:q:얼마나 오래;does:a:질문을 만드는 말;it:f:d;take:v:(시간이) 걸리다"],
+"It takes ten minutes.":["S","It:f:d;takes:v:(시간이) 걸리다;ten minutes:k:‘10분’이라는 뜻으로, 걸리는 시간을 나타내는 말이에요.","현재형에서 주어가 It이라 take에 s가 붙어 takes가 돼요."],
+"Where can I park?":["W","Where:q:어디에;can:a:~할 수 있다;I:s:제가;park:v:주차하다"],
+"Is there a bank nearby?":["Y","Is:b:있다;there:f:t;a bank:s:은행이;nearby:p:근처에"],
+"I'd like to exchange money.":["S","I'd:z;like:v:원하다;to exchange money:o:환전하기를"],
+"Do you have a bag?":["Y","Do:a:질문을 만드는 말;you:s:당신은;have:v:가지고 있다;a bag:o:봉투를"],
+"This is too big.":["S","This:s:이것은;is:b:~이다;too:h:너무;big:c:큰"],
+"I'll see you next week.":["S","I'll:z;see:v:보다;you:o:당신을;next week:t:다음 주에"],
+"Have fun!":["H","Have:v:갖다;fun:o:즐거움을"],
+"I look forward to it.":["S","I:s:나는;look forward:v:기대하다;to it:x:그것을","look forward to가 함께 ‘~을 기대하다’예요."],
+"Enjoy your meal.":["H","Enjoy:v:즐기다;your meal:o:당신의 식사를"],
+"See you soon.":["E","See:v:보다;you:o:당신을;soon:t:곧","I'll(제가 ~할게요)이 생략된 인사예요."],
+"Are you free tomorrow?":["Y","Are:b:~이다;you:s:당신은;free:c:한가한;tomorrow:t:내일"],
+"When are you free?":["W","When:q:언제;are:b:~이다;you:s:당신은;free:c:한가한"],
+"What time shall we meet?":["W","What time:q:몇 시에;shall:a:~할까요;we:s:우리가;meet:v:만나다"],
+"Where should we meet?":["W","Where:q:어디서;should:a:~하면 좋을까;we:s:우리가;meet:v:만나다"],
+"Let's meet at two.":["I","Let's:z;meet:v:만나다;at two:t:2시에"],
+"How about Friday?":["E","How about:q:~은 어때요;Friday:t:금요일"],
+"Can we change the time?":["Y","Can:a:~할 수 있다;we:s:우리는;change:v:바꾸다;the time:o:시간을"],
+"Let's meet another day.":["I","Let's:z;meet:v:만나다;another day:t:다른 날에"],
+"I can't make it.":["S","I:s:나는;can't:z;make:v:해내다, 가다;it:o:그것(약속)을","make it은 함께 ‘시간 맞춰 가다’예요."],
+"I have to cancel.":["S","I:s:나는;have to:a:~해야 하다;cancel:v:취소하다"],
+"I'd like to see a doctor.":["S","I'd:z;like:v:원하다;to see a doctor:o:진료받기를"],
+"Can I make an appointment?":["Y","Can:a:~할 수 있다;I:s:제가;make:v:만들다, 잡다;an appointment:o:예약을"],
+"It's my first visit.":["S","It's:z;my first visit:c:나의 첫 방문"],
+"Please fill out this form.":["I","Please:r:부디;fill out:v:작성하다;this form:o:이 서류를"],
+"It started yesterday.":["S","It:s:그것(증상)은;started:v:시작됐다;yesterday:t:어제","started는 start + ed, 과거형이에요."],
+"I've been sick for three days.":["S","I've:z;been:b:~인 상태였다;sick:c:아픈;for three days:x:3일 동안","have + been은 전부터 지금까지를 말해요(현재완료)."],
+"Where does it hurt?":["W","Where:q:어디가;does:a:질문을 만드는 말;it:k:어느 부분이 아픈지 물을 때 쓰는 표현에 들어가는 말이에요. 여기서는 ‘그것’이라고 해석하지 않아요.;hurt:v:아프다"],
+"When did it start?":["W","When:q:언제;did:a:지난 일을 묻는 말;it:s:그것(증상)은;start:v:시작하다","did를 썼으므로 start는 원래 모양이에요."],
+"Do you have a cough?":["Y","Do:a:질문을 만드는 말;you:s:당신은;have:v:가지고 있다;a cough:o:기침을"],
+"Take a deep breath.":["I","Take:v:하다;a deep breath:o:깊은 숨을"],
+"Here is my prescription.":["S","Here:p:여기;is:b:있다;my prescription:s:제 처방전이","Here is는 주어가 동사 뒤에 와요."],
+"How should I take this?":["W","How:q:어떻게;should:a:~해야 하다;I:s:제가;take:v:먹다(약);this:o:이것을"],
+"How many times a day?":["W","How many times:q:몇 번;a day:x:하루에"],
+"Three times a day.":["E","Three times:g:세 번;a day:x:하루에"],
+"Before or after meals?":["E","Before:x:전에;or:j:아니면;after:x:후에;meals:g:식사"],
+"I'm allergic to penicillin.":["S","I'm:z;allergic:c:알레르기가 있는;to penicillin:x:페니실린에"],
+"Do you have any allergies?":["Y","Do:a:질문을 만드는 말;you:s:당신은;have:v:가지고 있다;any allergies:o:어떤 알레르기를"],
+"Are there any side effects?":["Y","Are:b:있다;there:f:t;any side effects:s:부작용이","주어가 여러 개라 Are를 써요."],
+"Will it make me sleepy?":["Y","Will:a:~할 것이다;it:s:그것(약)은;make:v:~하게 만들다;me:o:저를;sleepy:c:졸린"],
+"I'm surprised.":["S","I'm:z;surprised:c:놀란"],
+"I'm scared.":["S","I'm:z;scared:c:겁난"],
+"I'm lonely.":["S","I'm:z;lonely:c:외로운"],
+"I'm so glad.":["S","I'm:z;so:h:정말;glad:c:기쁜"],
+"One coffee, please.":["E","One coffee:g:커피 한 잔;please:r:주세요"],
+"No onions, please.":["E","No onions:g:양파 없이;please:r:부탁해요"],
+"Can I get some ice?":["Y","Can:a:~할 수 있다;I:s:제가;get:v:받다;some ice:o:얼음 좀","그대로 풀면 ‘제가 얼음을 좀 받을 수 있을까요?’이고, 실제로는 상대에게 부탁하는 말이에요."],
+"It's too salty.":["S","It's:z;too:h:너무;salty:c:짠"],
+"Where is the fitting room?":["W","Where:q:어디;is:b:있다;the fitting room:s:탈의실은","‘Where + is + 찾는 것’ 순서예요. 주어 the fitting room(탈의실)이 is 뒤에 와요."],
+"Do you have this in black?":["Y","Do:a:질문을 만드는 말;you:s:당신은;have:v:가지고 있다;this:o:이것을;in black:x:검은색으로"],
+"Can I pay in cash?":["Y","Can:a:~해도 되다;I:s:제가;pay:v:돈을 내다;in cash:h:현금으로"],
+"It doesn't fit.":["S","It:s:그것은;doesn't:z;fit:v:크기가 맞다"],
+"I like cooking.":["S","I:s:나는;like:v:좋아하다;cooking:o:요리하기를","이 문장에서는 동사에 붙은 -ing가 ‘~하기’라는 뜻으로 쓰였어요."],
+"Do you like sports?":["Y","Do:a:질문을 만드는 말;you:s:당신은;like:v:좋아하다;sports:o:운동을"],
+"I often go hiking.":["S","I:s:나는;often:k:‘자주’라는 뜻으로, 얼마나 자주 하는지 알려줘요.;go hiking:v:등산 가다","often은 동사 앞에 와요."],
+"I like taking pictures.":["S","I:s:나는;like:v:좋아하다;taking pictures:o:사진 찍기를"],
+"I play the guitar.":["S","I:s:나는;play:v:연주하다;the guitar:o:기타를"],
+"Where is the exit?":["W","Where:q:어디;is:b:있다;the exit:s:출구는"],
+"It's on your left.":["S","It's:z;on your left:p:당신의 왼쪽에"],
+"It's next to the bank.":["S","It's:z;next to the bank:p:은행 옆에"],
+"Go to the second floor.":["I","Go:v:가다;to the second floor:p:2층으로"],
+"Can you show me on the map?":["Y","Can:a:~해 줄 수 있다;you:s:당신은;show:v:보여 주다;me:o:저에게;on the map:p:지도에서"],
+"It's across the street.":["S","It's:z;across the street:p:길 건너편에"],
+"Can I use your phone?":["Y","Can:a:~해도 되다;I:s:제가;use:v:사용하다;your phone:o:당신의 전화를"],
+"My phone is dead.":["S","My phone:s:내 휴대폰이;is:b:~이다;dead:c:전원이 나간"],
+"Is there free Wi-Fi?":["Y","Is:b:있다;there:f:t;free Wi-Fi:s:무료 와이파이가"],
+"Please call me back.":["I","Please:r:부디;call:v:전화하다;me:o:저에게;back:x:다시"],
+"The line is busy.":["S","The line:s:전화선이;is:b:~이다;busy:c:통화 중인"],
+"I'll send you a picture.":["S","I'll:z;send:v:보내다;you:o:당신에게;a picture:o:사진을"],
+"I'm twenty years old.":["S","I'm:z;twenty years old:c:스무 살"],
+"I'm married.":["S","I'm:z;married:c:결혼한"],
+"I'm single.":["S","I'm:z;single:c:미혼인"],
+"I'm Korean.":["S","I'm:z;Korean:c:한국인"],
+"I work at a bank.":["S","I:s:나는;work:v:일하다;at a bank:p:은행에서"],
+"I have two children.":["S","I:s:나는;have:v:가지고 있다;two children:o:아이 둘을","child가 여럿이면 children이에요."],
+"Please call me Tom.":["I","Please:r:부디;call:v:부르다;me:o:저를;Tom:c:톰이라고"],
+"Help me, please.":["I","Help:v:돕다;me:o:저를;please:r:부탁해요"],
+"I lost my wallet.":["S","I:s:나는;lost:v:잃어버렸다;my wallet:o:내 지갑을","lost는 lose의 과거형이에요."],
+"Someone stole my bag.":["S","Someone:s:누군가가;stole:v:훔쳤다;my bag:o:내 가방을","stole은 steal의 과거형이에요."],
+"Is anyone hurt?":["Y","Is:b:~이다;anyone:s:누구(라도);hurt:c:다친"],
+"Where is the police station?":["W","Where:q:어디;is:b:있다;the police station:s:경찰서는"],
+"There is a fire!":["S","There:f:t;is:b:있다;a fire:s:불이"],
+"It's an emergency.":["S","It's:z;an emergency:c:긴급 상황"],
+"It's warm today.":["S","It's:z:w;warm:c:따뜻한;today:t:오늘"],
+"It's cool today.":["S","It's:z:w;cool:c:선선한;today:t:오늘"],
+"It's foggy.":["S","It's:z:w;foggy:c:안개 낀"],
+"It's freezing.":["S","It's:z:w;freezing:c:얼 듯이 추운"],
+"It's very humid.":["S","It's:z:w;very:h:아주;humid:c:습한"],
+"I love summer.":["S","I:s:나는;love:v:아주 좋아하다;summer:o:여름을"],
+"Winter is coming.":["S","Winter:s:겨울이;is coming:v:오고 있다","be동사 + ~ing는 지금 진행되는 일이에요."],
+"May I come in?":["Y","May:a:~해도 되다;I:s:제가;come in:v:들어오다"],
+"Here is a small gift.":["S","Here:p:여기;is:b:있다;a small gift:s:작은 선물이","Here is는 주어가 동사 뒤에 와요."],
+"Can I use the bathroom?":["Y","Can:a:~해도 되다;I:s:제가;use:v:사용하다;the bathroom:o:화장실을"],
+"Take off your shoes, please.":["I","Take off:v:벗다;your shoes:o:당신의 신발을;please:r:부탁해요"],
+"Would you like a drink?":["Y","Would:a:공손함을 더하는 말;you:s:당신은;like:v:원하다;a drink:o:마실 것을"],
+"Thank you for inviting me.":["E","Thank:v:감사하다;you:o:당신에게;for inviting me:x:저를 초대해 주셔서","앞의 I(나는)가 생략되었어요."],
+"I should go now.":["S","I:s:나는;should:a:~해야 하다;go:v:가다;now:t:이제"],
+"Can you pass the salt?":["Y","Can:a:~해 줄 수 있다;you:s:당신은;pass:v:건네주다;the salt:o:소금을"],
+"Please wait here.":["I","Please:r:부디;wait:v:기다리다;here:p:여기에서"],
+"Does this bus go downtown?":["Y","Does:a:질문을 만드는 말;this bus:s:이 버스는;go:v:가다;downtown:p:시내로"],
+"Where do I get off?":["W","Where:q:어디에서;do:a:질문을 만드는 말;I:s:저는;get off:v:내리다"],
+"Get off at the next stop.":["I","Get off:v:내리다;at the next stop:p:다음 정류장에서"],
+"How much is the fare?":["W","How much:q:얼마;is:b:~이다;the fare:s:요금은"],
+"Where do I transfer?":["W","Where:q:어디에서;do:a:질문을 만드는 말;I:s:저는;transfer:v:갈아타다"],
+"Which line should I take?":["W","Which line:q:어느 노선을;should:a:~해야 하다;I:s:제가;take:v:타다"],
+"Is this the right train?":["Y","Is:b:~이다;this:s:이것이;the right train:c:맞는 열차"],
+"When is the last train?":["W","When:q:언제;is:b:~이다;the last train:s:막차는"],
+"Please slow down.":["I","Please:r:부디;slow down:v:속도를 줄이다"],
+"The traffic is bad.":["S","The traffic:s:교통 흐름이;is:b:~이다;bad:c:나쁜"],
+"Please open the trunk.":["I","Please:r:부디;open:v:열다;the trunk:o:트렁크를"],
+"A round-trip ticket, please.":["E","A round-trip ticket:g:왕복표 한 장;please:r:주세요"],
+"I need a room for tonight.":["S","I:s:나는;need:v:필요하다;a room:o:방을;for tonight:t:오늘 밤 묵을"],
+"Where is the gate?":["W","Where:q:어디;is:b:있다;the gate:s:탑승구는"],
+"May I see your passport?":["Y","May:a:~해도 되다;I:s:제가;see:v:보다;your passport:o:당신의 여권을"],
+"I'm here for five days.":["S","I'm:z;here:p:여기에;for five days:x:5일 동안"],
+"Where is my luggage?":["W","Where:q:어디;is:b:있다;my luggage:s:내 짐은"],
+"My suitcase is missing.":["S","My suitcase:s:내 여행 가방이;is:b:~이다;missing:c:없어진"],
+"A window seat, please.":["E","A window seat:g:창가 자리;please:r:주세요"],
+"The room is too noisy.":["S","The room:s:방이;is:b:~이다;too:h:너무;noisy:c:시끄러운"],
+"Can I have another towel?":["Y","Can:a:~할 수 있다;I:s:제가;have:v:받다;another towel:o:수건 하나 더","그대로 풀면 ‘제가 수건을 하나 더 받을 수 있을까요?’이고, 실제로는 상대에게 부탁하는 말이에요."],
+"Where is the tourist center?":["W","Where:q:어디;is:b:있다;the tourist center:s:관광 안내소는"],
+"The heater doesn't work.":["S","The heater:s:난방기가;doesn't:z;work:v:작동하다"],
+"Can I leave my bags here?":["Y","Can:a:~해도 되다;I:s:제가;leave:v:맡겨 두다;my bags:o:내 짐을;here:p:여기에"],
+"Me too.":["E","Me:g:저;too:x:~도"],
+"I'm so grateful.":["S","I'm:z;so:h:정말;grateful:c:감사하는"],
+"Please forgive me.":["I","Please:r:부디;forgive:v:용서하다;me:o:저를"],
+"Keep up the good work.":["I","Keep up:v:계속하다;the good work:o:잘하고 있는 일을"],
+"I do the laundry.":["S","I:s:나는;do:v:하다;the laundry:o:빨래를"],
+"I have homework today.":["S","I:s:나는;have:v:가지고 있다;homework:o:숙제를;today:t:오늘"],
+"I work from home.":["S","I:s:나는;work:v:일하다;from home:p:집에서"],
+"Good to see you.":["E","Good:c:좋은;to see:x:보게 되어;you:o:당신을","앞의 It's(그것은 ~이에요)가 생략되었어요."],
+"Bye for now.":["E","Bye:g:안녕;for now:t:지금은 이만"],
+"Have a great evening.":["H","Have:v:보내다, 갖다;a great evening:o:좋은 저녁을"],
+"Say hi to Tom.":["I","Say:v:말하다;hi:o:안부 인사를;to Tom:x:톰에게"],
+"I hope you're well.":["S","I:s:나는;hope:v:바라다;you're:z;well:c:잘 지내는","I hope 뒤에 바라는 내용(작은 문장)이 와요."],
+"I feel dizzy.":["S","I:s:나는;feel:v:느끼다;dizzy:c:어지러운"],
+"I'm upset.":["S","I'm:z;upset:c:속상한"],
+"I'm relieved.":["S","I'm:z;relieved:c:안심한"],
+"I'm confused.":["S","I'm:z;confused:c:헷갈리는"],
+"I'm embarrassed.":["S","I'm:z;embarrassed:c:창피한"],
+"I'm disappointed.":["S","I'm:z;disappointed:c:실망한"],
+"I feel great.":["S","I:s:나는;feel:v:느끼다;great:c:아주 좋은"],
+"I'm exhausted.":["S","I'm:z;exhausted:c:완전히 지친"],
+"I'm annoyed.":["S","I'm:z;annoyed:c:짜증 난"],
+"I'm curious.":["S","I'm:z;curious:c:궁금한"],
+"I'm in a good mood.":["S","I'm:z;in a good mood:c:기분 좋은 상태"],
+"I'm vegetarian.":["S","I'm:z;vegetarian:c:채식주의자"],
+"Can I have a fork?":["Y","Can:a:~할 수 있다;I:s:제가;have:v:받다;a fork:o:포크를","그대로 풀면 ‘제가 포크를 받을 수 있을까요?’이고, 실제로는 상대에게 부탁하는 말이에요."],
+"Some napkins, please.":["E","Some napkins:g:냅킨 좀;please:r:주세요"],
+"Is it spicy?":["Y","Is:b:~이다;it:s:그것(이거)은;spicy:c:매운"],
+"It smells good.":["S","It:s:그것은;smells:v:냄새가 나다;good:c:좋은","주어가 It이라 smell에 s를 붙였어요."],
+"I'm still hungry.":["S","I'm:z;still:x:아직;hungry:c:배고픈"],
+"Rice, please.":["E","Rice:g:밥;please:r:주세요"],
+"No sugar, please.":["E","No sugar:g:설탕 없이;please:r:부탁해요"],
+"Can we order now?":["Y","Can:a:~해도 되다;we:s:우리가;order:v:주문하다;now:t:지금"],
+"It's my treat.":["S","It's:z;my treat:c:내가 내는 한턱"],
+"Where can I pay?":["W","Where:q:어디에서;can:a:~할 수 있다;I:s:제가;pay:v:계산하다"],
+"Is this on sale?":["Y","Is:b:~이다;this:s:이것은;on sale:c:할인 중인"],
+"It's too small.":["S","It's:z;too:h:너무;small:c:작은"],
+"Do you have a larger size?":["Y","Do:a:질문을 만드는 말;you:s:당신은;have:v:가지고 있다;a larger size:o:더 큰 사이즈를"],
+"I'd like to return this.":["S","I'd:z;like:v:원하다;to return this:o:이것을 반품하기를"],
+"Can I exchange this?":["Y","Can:a:~할 수 있다;I:s:제가;exchange:v:교환하다;this:o:이것을"],
+"How much are these?":["W","How much:q:얼마;are:b:~이다;these:s:이것들은","주어가 여러 개라 are를 써요."],
+"That's a good price.":["S","That's:z;a good price:c:괜찮은 가격"],
+"Please wrap it.":["I","Please:r:부디;wrap:v:포장하다;it:o:그것을"],
+"I don't need a bag.":["S","I:s:나는;don't:z;need:v:필요하다;a bag:o:봉투가","우리말로는 ‘봉투가 필요 없다’라고 하지만, 영어에서 a bag은 need의 목적어예요."],
+"I like dancing.":["S","I:s:나는;like:v:좋아하다;dancing:o:춤추기를","이 문장에서는 동사에 붙은 -ing가 ‘~하기’라는 뜻으로 쓰였어요."],
+"I enjoy swimming.":["S","I:s:나는;enjoy:v:즐기다;swimming:o:수영을","enjoy 뒤에는 ~ing 모양이 와요."],
+"I can ride a bike.":["S","I:s:나는;can:a:~할 수 있다;ride:v:타다;a bike:o:자전거를"],
+"Do you play games?":["Y","Do:a:질문을 만드는 말;you:s:당신은;play:v:하다;games:o:게임을"],
+"I often watch movies.":["S","I:s:나는;often:k:‘자주’라는 뜻으로, 얼마나 자주 하는지 알려줘요.;watch:v:보다;movies:o:영화를"],
+"I like drawing pictures.":["S","I:s:나는;like:v:좋아하다;drawing pictures:o:그림 그리기를"],
+"I want to go camping.":["S","I:s:나는;want:v:원하다;to go camping:o:캠핑 가기를","want to + 동사는 ‘~하고 싶다’예요."],
+"I go fishing on weekends.":["S","I:s:나는;go fishing:v:낚시 가다;on weekends:t:주말마다"],
+"This song is nice.":["S","This song:s:이 노래는;is:b:~이다;nice:c:좋은"],
+"I have a free day.":["S","I:s:나는;have:v:가지고 있다;a free day:o:쉬는 하루를"],
+"I'm looking for this address.":["S","I'm:z;looking for:v:찾고 있는;this address:o:이 주소를","be동사 + ~ing는 지금 하고 있거나 일어나는 일(현재진행)이에요."],
+"Go past the park.":["I","Go:v:가다;past the park:p:공원을 지나서"],
+"It's behind the school.":["S","It's:z;behind the school:p:학교 뒤에"],
+"It's in front of the station.":["S","It's:z;in front of the station:p:역 앞에"],
+"Turn left at the corner.":["I","Turn:v:돌다;left:p:왼쪽으로;at the corner:p:모퉁이에서"],
+"Cross the street.":["I","Cross:v:건너다;the street:o:길을"],
+"Is this the right way?":["Y","Is:b:~이다;this:s:이것이;the right way:c:맞는 길"],
+"Where am I now?":["W","Where:q:어디;am:b:있다;I:s:나는;now:t:지금"],
+"Is there a toilet here?":["Y","Is:b:있다;there:f:t;a toilet:s:화장실이;here:p:여기에"],
+"It's on the third floor.":["S","It's:z;on the third floor:p:3층에"],
+"May I speak to Tom?":["Y","May:a:~해도 되다;I:s:제가;speak:v:말하다;to Tom:x:톰과"],
+"This is Mina speaking.":["S","This:s:이쪽(말하는 저)은;is:b:~이다;Mina:c:미나;speaking:x:말하고 있는","전화를 건 사람과 받은 사람 모두 자기 이름을 밝힐 때 ‘This is ~’를 쓸 수 있어요."],
+"He's not here now.":["S","He's:z;not:n:아닌;here:p:여기에;now:t:지금"],
+"I'll call back.":["S","I'll:z;call back:v:다시 전화하다"],
+"Text me later.":["I","Text:v:문자하다;me:o:저에게;later:t:나중에"],
+"My screen is broken.":["S","My screen:s:내 화면이;is:b:~이다;broken:c:깨진"],
+"Where can I charge it?":["W","Where:q:어디에서;can:a:~할 수 있다;I:s:제가;charge:v:충전하다;it:o:그것을"],
+"I can't log in.":["S","I:s:나는;can't:z;log in:v:로그인하다"],
+"Check your email.":["I","Check:v:확인하다;your email:o:당신의 이메일을"],
+"The call dropped.":["S","The call:s:통화가;dropped:v:끊겼다","drop의 마지막 p를 하나 더 쓴 뒤 ed를 붙여 dropped가 돼요. 지난 일을 말하는 과거형이에요."],
+"I was born in Busan.":["S","I:s:나는;was born:v:태어났다;in Busan:p:부산에서","was born은 함께 ‘태어났다’예요."],
+"I'm an office worker.":["S","I'm:z;an office worker:c:회사원"],
+"I have a dog.":["S","I:s:나는;have:v:키우다, 가지고 있다;a dog:o:개를"],
+"I'm a homemaker.":["S","I'm:z;a homemaker:c:주부"],
+"I'm retired.":["S","I'm:z;retired:c:은퇴한"],
+"I speak a little English.":["S","I:s:나는;speak:v:말하다;a little English:o:영어를 조금"],
+"My birthday is in May.":["S","My birthday:s:내 생일은;is:b:있다, ~이다;in May:t:5월에"],
+"I have one son.":["S","I:s:나는;have:v:가지고 있다;one son:o:아들 하나를"],
+"I have a daughter.":["S","I:s:나는;have:v:가지고 있다;a daughter:o:딸 하나를"],
+"Here is my address.":["S","Here:p:여기;is:b:있다;my address:s:제 주소가","Here is는 주어가 동사 뒤에 와요."],
+"I need a doctor.":["S","I:s:나는;need:v:필요하다;a doctor:o:의사가","우리말로는 ‘의사가 필요하다’지만, 영어에서 a doctor는 need의 목적어예요."],
+"Please help him.":["I","Please:r:부디;help:v:돕다;him:o:그를"],
+"I can't find my key.":["S","I:s:나는;can't:z;find:v:찾다;my key:o:내 열쇠를"],
+"I'm locked out.":["S","I'm:z;locked out:c:문이 잠겨 밖에 있는"],
+"Watch out!":["I","Watch out:v:조심하다"],
+"Don't touch that.":["I","Don't:z;touch:v:만지다;that:o:그것을"],
+"There was an accident.":["S","There:f:t;was:b:있었다;an accident:s:사고가","was는 is의 과거형이에요."],
+"I need your help.":["S","I:s:나는;need:v:필요하다;your help:o:당신의 도움이","우리말로는 ‘도움이 필요하다’지만, 영어에서 your help는 need의 목적어예요."],
+"Can anyone speak Korean?":["Y","Can:a:~할 수 있다;anyone:s:누구든;speak:v:말하다;Korean:o:한국어를"],
+"Please hurry.":["I","Please:r:부디;hurry:v:서두르다"],
+"It's rainy today.":["S","It's:z:w;rainy:c:비가 오는;today:t:오늘"],
+"It's chilly.":["S","It's:z:w;chilly:c:쌀쌀한"],
+"The weather is nice.":["S","The weather:s:날씨가;is:b:~이다;nice:c:좋은"],
+"I like fall.":["S","I:s:나는;like:v:좋아하다;fall:o:가을을"],
+"It may rain tomorrow.":["S","It:f:w;may:a:~일지도 모른다;rain:v:비가 오다;tomorrow:t:내일"],
+"The wind is strong.":["S","The wind:s:바람이;is:b:~이다;strong:c:센"],
+"The sun is out.":["S","The sun:s:해가;is:b:있다;out:c:나와 있는"],
+"It stopped raining.":["S","It:f:w;stopped:v:멈췄다;raining:o:비 오는 것을","stopped는 stop의 과거형이에요."],
+"What a lovely day!":["A","What:x:정말;a lovely day:g:멋진 날","What + a + 꾸미는 말 + 이름 순서의 감탄문이에요. 뒤의 it is는 생략됐어요."],
+"Wear a warm coat.":["I","Wear:v:입다;a warm coat:o:따뜻한 코트를"],
+"Can I use this?":["Y","Can:a:~해도 되다;I:s:제가;use:v:사용하다;this:o:이것을"],
+"Can you hold this?":["Y","Can:a:~해 줄 수 있다;you:s:당신은;hold:v:들고 있다;this:o:이것을"],
+"Please sit down.":["I","Please:r:부디;sit down:v:앉다"],
+"Help yourself.":["I","Help:v:돕다, 가져다 먹다;yourself:o:당신 자신을","Help yourself는 함께 ‘마음껏 드세요’예요."],
+"Your home is lovely.":["S","Your home:s:당신의 집이;is:b:~이다;lovely:c:예쁜"],
+"May I use your restroom?":["Y","May:a:~해도 되다;I:s:제가;use:v:사용하다;your restroom:o:당신의 화장실을"],
+"Can I have a minute?":["Y","Can:a:~할 수 있다;I:s:제가;have:v:얻다, 갖다;a minute:o:잠깐의 시간을","그대로 풀면 ‘제가 잠깐의 시간을 얻을 수 있을까요?’이고, 실제로는 상대에게 부탁하는 말이에요."],
+"Please keep quiet.":["I","Please:r:부디;keep:v:(상태를) 유지하다;quiet:c:조용한"],
+"Can you lend me a pen?":["Y","Can:a:~해 줄 수 있다;you:s:당신은;lend:v:빌려주다;me:o:저에게;a pen:o:펜을"],
+"Go ahead.":["I","Go:v:가다, 하다;ahead:h:먼저","함께 ‘먼저 하세요’라는 뜻이에요."],
+"I take the bus.":["S","I:s:나는;take:v:타다;the bus:o:버스를"],
+"Where is the ticket office?":["W","Where:q:어디;is:b:있다;the ticket office:s:매표소는"],
+"Can I get a map?":["Y","Can:a:~할 수 있다;I:s:제가;get:v:받다;a map:o:지도를"],
+"Does this train stop here?":["Y","Does:a:질문을 만드는 말;this train:s:이 열차는;stop:v:서다;here:p:여기에"],
+"The bus is late.":["S","The bus:s:버스가;is:b:~이다;late:c:늦은"],
+"Which platform is it?":["W","Which platform:q:몇 번(어느) 승강장;is:b:~이다;it:s:그것은"],
+"I got on the wrong bus.":["S","I:s:나는;got on:v:탔다;the wrong bus:o:잘못된 버스를","got on은 get on(타다)의 과거형이에요."],
+"Please drive carefully.":["I","Please:r:부디;drive:v:운전하다;carefully:h:조심해서"],
+"How often does it come?":["W","How often:q:얼마나 자주;does:a:질문을 만드는 말;it:s:그것(버스)은;come:v:오다"],
+"Where can I rent a car?":["W","Where:q:어디에서;can:a:~할 수 있다;I:s:제가;rent:v:빌리다;a car:o:차를"],
+"I have one suitcase.":["S","I:s:나는;have:v:가지고 있다;one suitcase:o:여행 가방 하나를"],
+"What time is boarding?":["W","What time:q:몇 시;is:b:~이다;boarding:s:탑승은"],
+"My flight is delayed.":["S","My flight:s:내 비행기가;is:b:~이다;delayed:c:지연된"],
+"I'm traveling alone.":["S","I'm:z;traveling:v:여행하고 있는;alone:h:혼자","be동사 + ~ing는 지금 하고 있거나 일어나는 일(현재진행)이에요."],
+"Do you have a room?":["Y","Do:a:질문을 만드는 말;you:s:당신은(호텔은);have:v:가지고 있다;a room:o:방을"],
+"How much per night?":["E","How much:q:얼마;per night:x:1박에"],
+"Where can I exchange money?":["W","Where:q:어디에서;can:a:~할 수 있다;I:s:제가;exchange:v:바꾸다;money:o:돈을"],
+"I lost my ticket.":["S","I:s:나는;lost:v:잃어버렸다;my ticket:o:내 표를","lost는 lose의 과거형이에요."],
+"The key doesn't work.":["S","The key:s:열쇠가;doesn't:z;work:v:작동하다"],
+"We had a nice trip.":["S","We:s:우리는;had:v:가졌다, 보냈다;a nice trip:o:즐거운 여행을","had는 have의 과거형이에요."]
+};
+// 문법 설명 만들기
+const TERMS={
+  "주어":"문장에서 누구 또는 무엇에 대해 말하는지 알려주는 말","동사":"동작이나 상태를 나타내는 말","be동사":"‘~이다, ~있다’를 나타내는 말",
+  "조동사":"동사를 도와 뜻을 더하는 말","목적어":"‘무엇을·누구를’처럼 동작을 받는 말","보어":"어떤지·무엇인지 채워 주는 말","의문사":"무엇·어디처럼 궁금한 것을 묻는 말"
+};
+const KINDS={
+  W:"묻는 말(의문사)이 맨 앞에 오는 질문 문장이에요.",
+  Y:"‘네/아니요’로 답하는 질문이에요. 동사나 조동사가 주어 앞에 와요.",
+  I:"상대에게 ‘~하세요’ 하고 말하는 문장(명령·부탁·권유)이에요. 주어 you(당신)를 빼고 동사를 써요.",
+  H:"상대에게 좋은 일을 바라는 인사예요. 주어 you(당신)를 빼고 동사를 써서 말해요.",
+  L:"‘우리 ~해요’ 하고 제안하는 문장이에요.",
+  E:"짧게 쓰는 표현이라 주어와 동사가 다 드러나지 않을 수 있어요.",
+  A:"감탄하는 표현이에요."
+};
+const hasBatchim=text=>{
+  const letters=text.replace(/\([^)]*\)/g,"").match(/[가-힣]/g);
+  return !!letters && (letters.at(-1).charCodeAt(0)-0xAC00)%28>0;
+};
+// 공통 안내가 맞지 않는 문장은 따로 안내
+const KIND_BY_SENTENCE={
+  "Excuse me.":"말을 걸거나 지나갈 때 쓰는 ‘실례합니다’라는 표현이에요.",
+  "Can I get some ice?":"‘네/아니요’로 답할 수 있는 질문이에요. 이 문장에서는 조동사 Can이 주어 I 앞에 와요."
+};
+function grammarLines(english){
+  const [kind,parts,note]=grammar[english];
+  const seen=new Set();
+  // 어려운 용어는 처음 나올 때만 쉬운 풀이를 붙임
+  const term=name=>{const first=!seen.has(name);seen.add(name);return first?`${name}(${TERMS[name]})`:name;};
+  const quote=meaning=>`‘${meaning}’${hasBatchim(meaning)?"이라는":"라는"}`;
+  let index=0;
+  const lines=parts.split(";").map(part=>{
+    const [chunk,code,meaning]=part.split(":");
+    index+=chunk.split(" ").length;
+    const particle=hasBatchim(wordInfo[english]?.[index-1]?.[0]||"")?"은":"는";
+    const role=name=>`${quote(meaning)} 뜻의 ${term(name)}예요.`;
+    let text;
+    switch(code){
+      case "s": text=role("주어"); break;
+      case "v": text=role("동사"); break;
+      case "b": text=role("be동사"); break;
+      case "a": text=meaning.endsWith("말")?`${meaning}이에요. 이런 말을 ${term("조동사")}라고 해요.`:role("조동사"); break;
+      case "o": text=role("목적어"); break;
+      case "c": text=role("보어"); break;
+      case "q": text=`${quote(meaning)} 뜻의 ${term("의문사")}예요.`; break;
+      case "n": text=`${quote(meaning)} 뜻으로 ‘아니다’를 나타내요.`; break;
+      case "t": text=`${quote(meaning)} 뜻으로 언제인지 알려줘요.`; break;
+      case "p": text=`${quote(meaning)} 뜻으로 어디인지 알려줘요.`; break;
+      case "h": text=`${quote(meaning)} 뜻으로 어떻게·얼마나인지 알려줘요.`; break;
+      case "x": text=`${quote(meaning)} 뜻으로 내용을 더해 줘요.`; break;
+      case "g": text=`${quote(meaning)} 뜻의 표현이에요.`; break;
+      case "r": text=`${quote(meaning)} 뜻으로 공손함을 더해요.`; break;
+      case "j": text=`${quote(meaning)} 뜻으로 두 말을 이어 줘요.`; break;
+      case "f": text=meaning==="t"?"‘~이 있다’를 말할 때 앞자리를 채우는 말이라 따로 해석하지 않아요."
+        :`${meaning==="w"?"날씨를 말할 때 ":""}자리를 채우는 주어라 ‘그것’이라고 해석하지 않아요.`; break;
+      case "k": text=meaning; break; // 문장별로 직접 쓴 설명
+      case "z": text=contraction(chunk.toLowerCase(),meaning,kind,term); break;
+    }
+    return [chunk,particle,text];
+  });
+  const shown=kind==="I"&&english.startsWith("Let's")?"L":kind;
+  return {kind:KIND_BY_SENTENCE[english]||KINDS[shown]||"",lines,note:note||""};
+}
+function contraction(word,meaning,kind,term){
+  const two=(full,first,second)=>`‘${full}’${/[ds]$/.test(full)&&full!=="He is"?"를":"을"} 줄인 말이에요. ${first} ${second}`;
+  const subject=()=>term("주어"), be=()=>term("be동사"), aux=()=>term("조동사");
+  switch(word){
+    case "i'm": return `‘I am’을 줄인 말이에요. I(나는)는 ${subject()}, am은 ${be()}예요.`;
+    case "it's": return `‘It is’를 줄인 말이에요. It은 ${meaning==="w"?"주어인데 날씨·시간에서는 해석하지 않아요. is는":subject()+"(그것은), is는"} ${be()}예요.`;
+    case "what's": return `‘What is’를 줄인 말이에요. What은 ‘무엇’이라고 묻는 ${term("의문사")}, is는 ${be()}예요.`;
+    case "that's": return `‘That is’를 줄인 말이에요. That(그것은)은 ${subject()}, is는 ${be()}예요.`;
+    case "you're": return `‘You are’를 줄인 말이에요. you(당신은)는 ${subject()}, are는 ${be()}예요.`;
+    case "he's": return `‘He is’를 줄인 말이에요. He(그는)는 ${subject()}, is는 ${be()}예요.`;
+    case "how's": return `‘How is’를 줄인 말이에요. How(어떻게)는 ${term("의문사")}, is는 ${be()}예요.`;
+    case "who's": return `‘Who is’를 줄인 말이에요. Who(누가)는 ${term("의문사")}이자 ${subject()}, is는 ${be()}예요.`;
+    case "i'll": return `‘I will’을 줄인 말이에요. I(나는)는 ${subject()}, will은 앞으로 할 일을 나타내는 ${aux()}예요.`;
+    case "i'd": return `‘I would’를 줄인 말이에요. I(나는)는 ${subject()}, would는 like와 함께 공손하게 원하는 것을 말하는 ${aux()}예요.`;
+    case "i've": return `‘I have’를 줄인 말이에요. I(나는)는 ${subject()}, have는 been과 함께 ‘지금까지’를 말하는 ${aux()}예요.`;
+    case "let's": return "‘Let us’를 줄인 말로 ‘우리 ~해요’ 하고 제안할 때 써요.";
+    case "don't": return kind==="I"?`‘Do not’을 줄인 말이에요. ${term("동사")} 앞에서 ‘~하지 마세요’라는 뜻이 돼요.`:`‘do not’을 줄인 말이에요. ${term("동사")} 앞에서 ‘~하지 않아요’라는 뜻이 돼요.`;
+    case "doesn't": return `‘does not’을 줄인 말로 ‘~하지 않아요’예요. 주어가 it, he, she처럼 하나일 때 써요.`;
+    case "can't": return `‘cannot’을 줄인 말로 ‘~할 수 없다’는 뜻의 ${aux()}예요.`;
+  }
+}
 let explainOpen=false;
 function renderExplanation(){
   const box=$("explainBox");
   box.hidden=!explainOpen;
-  $("explainToggle").textContent=`📖 문장 이해하기 ${explainOpen?"▲":"▼"}`;
+  $("explainToggle").textContent=`📖 문법 이해하기 ${explainOpen?"▲":"▼"}`;
   $("explainToggle").setAttribute("aria-expanded",String(explainOpen));
   box.replaceChildren();
   if(!explainOpen) return;
-  const info=explanations[sentences[current][0]];
-  if(!info){box.textContent="설명을 준비 중이에요";return;}
+  const english=sentences[current][0];
+  const info=explanations[english];
+  if(!info||!grammar[english]){box.textContent="설명을 준비 중이에요";return;}
   const [point,tip,example,exampleMeaning]=info;
-  const list=document.createElement("ul");
-  [point,tip].forEach(text=>{const item=document.createElement("li");item.textContent=text;list.append(item);});
-  const extra=document.createElement("div");
-  extra.className="example";
-  const english=document.createElement("strong");
-  english.lang="en";
-  english.textContent=`응용: ${example}`;
-  extra.append(english,`→ ${exampleMeaning}`);
-  box.append(list,extra);
+  const {kind,lines,note}=grammarLines(english);
+  const make=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text)node.textContent=text;return node;};
+  if(kind) box.append(make("p","kind",kind));
+  const list=make("ul","parts");
+  lines.forEach(([chunk,particle,text])=>{
+    const item=make("li");
+    const word=make("strong","",chunk);
+    word.lang="en";
+    item.append(word,`${particle} ${text}`);
+    list.append(item);
+  });
+  const more=make("ul");
+  [note,point,tip].filter(Boolean).forEach(text=>more.append(make("li","",text)));
+  const extra=make("div","example");
+  const sample=make("strong","",`응용: ${example}`);
+  sample.lang="en";
+  extra.append(sample,`→ ${exampleMeaning}`);
+  box.append(list,make("div","more-title","알아두기"),more,extra);
 }
 function render(){
+  resetSpeaking();
   if(current!==skipRecord) skipRecord=null;
   renderExplanation();
   const [english,meaning,pronunciation] = sentences[current];
@@ -1928,6 +2607,7 @@ function say(text,status,playingMessage){
   synth.speak(utterance);
 }
 function speak(){
+  resetSpeaking();
   say(sentences[current][0],$("status"),"영어 발음을 재생하고 있어요. 따라 해 보세요!");
 }
 $("wordListen").addEventListener("click",()=>say(wordSpoken,$("wordStatus"),"단어 발음을 재생하고 있어요."));
@@ -2102,6 +2782,10 @@ $("reviewEnd").addEventListener("click",()=>{
   $("status").textContent="복습을 끝냈어요. 이전·다음 버튼은 전체 문장을 이동해요.";
 });
 function clearRecords(){
+  doneCounts={};
+  doneWriteFailed=false;
+  Object.keys(practiceCount).forEach(number=>delete practiceCount[number]);
+  renderPractice();
   studyLog={};
   writeFailed=false;
   skipRecord=current;
@@ -2113,7 +2797,7 @@ $("resetCancel").addEventListener("click",()=>$("resetBox").close());
 $("resetBox").addEventListener("click",e=>{if(e.target===$("resetBox")) $("resetBox").close();});
 $("resetOk").addEventListener("click",()=>{
   $("resetBox").close();
-  try{localStorage.removeItem(LOG_KEY);storageOk=true;}
+  try{localStorage.removeItem(LOG_KEY);localStorage.removeItem(DONE_KEY);storageOk=true;}
   catch(e){$("calStatus").textContent="기록을 삭제하지 못했어요.";return;}
   clearRecords();
   renderCalendar();
@@ -2147,6 +2831,177 @@ $("calendarBox").addEventListener("click",e=>{if(e.target===$("calendarBox")) $(
 $("toggleEnglish").addEventListener("click",recordView);
 // 다른 날 앱으로 돌아와 문장을 다시 보면 그 날짜에 기록
 document.addEventListener("visibilitychange",recordView);
+// 완료 축하: 빵빠레 그림, 꽃가루, 짧은 소리
+let partyTimer;
+function clearParty(){
+  clearTimeout(partyTimer);
+  document.querySelector(".party")?.remove();
+}
+function prepareAudio(){
+  try{
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass) return;
+    audioContext??=new AudioContextClass();
+    audioContext.resume();
+  }catch(e){}
+}
+function playFanfare(){
+  try{
+    if(!audioContext) return;
+    audioContext.resume();
+    const now=audioContext.currentTime;
+    [[523,0,.14],[659,.14,.14],[784,.28,.14],[1047,.42,.45]].forEach(([frequency,start,length])=>{
+      const tone=audioContext.createOscillator();
+      const volume=audioContext.createGain();
+      tone.type="triangle";
+      tone.frequency.value=frequency;
+      volume.gain.setValueAtTime(0.22,now+start);
+      volume.gain.exponentialRampToValueAtTime(0.001,now+start+length);
+      tone.connect(volume).connect(audioContext.destination);
+      tone.start(now+start);
+      tone.stop(now+start+length+.02);
+    });
+  }catch(e){}
+}
+function celebrate(){
+  clearParty();
+  const party=document.createElement("div");
+  party.className="party";
+  party.setAttribute("aria-hidden","true");
+  const colors=["#426ee6","#9fc0f5","#ffb703","#ff6b8b","#2ec4a0","#8f72e0"];
+  for(let i=0;i<45;i++){
+    const piece=document.createElement("span");
+    piece.className="confetti";
+    piece.style.left=`${Math.random()*100}%`;
+    piece.style.background=colors[i%colors.length];
+    piece.style.animationDelay=`${Math.random()*.6}s`;
+    party.append(piece);
+  }
+  const fanfare=document.createElement("div");
+  fanfare.className="fanfare";
+  fanfare.textContent="🎺🎉🎺";
+  party.append(fanfare);
+  document.body.append(party);
+  partyTimer=setTimeout(clearParty,3000);
+  playFanfare();
+  $("reward").scrollIntoView({block:"nearest"});
+}
+// 말하기: 발음 평가가 아니라 음성이 인식된 횟수만 셈
+const practiceCount={}; // 문장 번호별 말하기 횟수 (앱을 다시 열면 0부터)
+let recognition=null;
+// 완료 횟수(0→100% 한 번이 1회): {"문장 번호": 횟수}
+const DONE_KEY="englishOneLineSpeakDone";
+const MAX_DONE=3;
+const STEPS=3; // 말하기 3번이 100%
+const REWARDS=["","첫 번째 연습 완료!","한 번만 더 해볼까요?","참 잘했어요! 이 문장 연습 완료!"];
+function doneOf(){return Math.min(doneCounts[current+1]||0,MAX_DONE);}
+let doneCounts={};
+let doneWriteFailed=false;
+function loadDone(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(DONE_KEY)||"{}");
+    if(!doneWriteFailed) doneCounts={};
+    for(const [number,count] of Object.entries(saved||{})){
+      if(Number.isInteger(count)&&count>0) doneCounts[number]=Math.max(count,doneCounts[number]||0);
+    }
+  }catch(e){}
+}
+function addDone(){
+  loadDone();
+  doneCounts[current+1]=Math.min((doneCounts[current+1]||0)+1,MAX_DONE);
+  try{localStorage.setItem(DONE_KEY,JSON.stringify(doneCounts));doneWriteFailed=false;}
+  catch(e){doneWriteFailed=true;}
+}
+function renderPractice(){
+  loadDone();
+  const done=doneOf();
+  $("doneCount").textContent=`말하기 완료 ${done}회`;
+  $("reward").hidden=!done;
+  $("stars").textContent="⭐".repeat(done);
+  if($("rewardText").textContent!==REWARDS[done]) $("rewardText").textContent=REWARDS[done];
+  const count=done===MAX_DONE?STEPS:Math.min(practiceCount[current+1]||0,STEPS);
+  const percent=Math.round(count/STEPS*100);
+  $("ringFill").setAttribute("stroke-dasharray",`${percent} 100`);
+  $("ringFill").setAttribute("visibility",percent?"visible":"hidden");
+  $("ringText").textContent=`${percent}%`;
+  $("ring").setAttribute("aria-label",`말하기 연습 진행률 ${percent}%`);
+  $("practiceTitle").textContent=percent===100?"잘했어요!":`말하기 연습 ${count} / ${STEPS}번`;
+}
+function setListening(on){
+  $("speakButton").textContent=on?"⏹ 멈추기":"🎤 말하기";
+  $("speakButton").setAttribute("aria-pressed",String(on));
+}
+// 문장이 바뀌면 듣기를 중단하고 이전 문장의 결과를 지움
+function resetSpeaking(){
+  const old=recognition;
+  recognition=null;
+  old?.abort();
+  clearParty();
+  setListening(false);
+  $("speakStatus").textContent="";
+  renderPractice();
+}
+const SPEECH_ERRORS={
+  "not-allowed":"마이크 사용이 허용되지 않았어요. 브라우저의 사이트 설정에서 마이크를 허용해 주세요. Claude 앱 안에서는 사용할 수 없으니 Chrome에서 열어 주세요.",
+  "service-not-allowed":"이 화면에서는 음성 인식을 사용할 수 없어요. Chrome에서 열어 주세요.",
+  "audio-capture":"마이크를 찾을 수 없어요. 다른 앱이 마이크를 쓰고 있는지 확인해 주세요.",
+  "no-speech":"음성이 들리지 않았어요. 버튼을 다시 누르고 조금 더 크게 말해 주세요.",
+  "network":"음성 인식 서비스에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.",
+  "language-not-supported":"이 기기에서는 영어 음성 인식을 지원하지 않아요."
+};
+function startSpeaking(){
+  if(recognition){recognition.stop();return;}
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  stopSpeech();
+  resetSpeaking();
+  const status=$("speakStatus");
+  if(!Recognition){status.textContent="이 브라우저에서는 음성 인식을 지원하지 않아요. Chrome에서 열어 주세요.";return;}
+  loadDone();
+  if(doneOf()>=MAX_DONE){status.textContent="이 문장은 3번 모두 완료했어요. ‘다음 문장’을 눌러 넘어가세요.";return;}
+  prepareAudio(); // 버튼을 누른 순간에 소리를 준비해야 축하 소리가 재생됨
+  // 100%에서 다시 누르면 새 연습 시작
+  if(practiceCount[current+1]>=STEPS){practiceCount[current+1]=0;renderPractice();}
+  const session=new Recognition();
+  session.lang="en-US";
+  session.interimResults=false;
+  session.maxAlternatives=1;
+  let answered=false;
+  let finished=false;
+  const active=()=>recognition===session;
+  const finish=message=>{answered=true;status.textContent=message;};
+  session.onstart=()=>{if(active()) status.textContent="듣고 있어요. 지금 영어 문장을 말해 주세요.";};
+  session.onresult=e=>{
+    if(!active()) return;
+    const text=e.results[0]?.[0]?.transcript?.trim();
+    if(!text){finish("음성을 인식하지 못했어요. 다시 말해 주세요.");return;}
+    finish("음성이 인식됐어요. 발음이 맞는지는 평가하지 않아요.");
+    const before=practiceCount[current+1]||0;
+    practiceCount[current+1]=Math.min(before+1,STEPS);
+    if(before===STEPS-1){addDone(); finished=doneOf()===MAX_DONE;} // 100%에 도달한 순간에만 1회 추가
+    renderPractice();
+  };
+  session.onnomatch=()=>{if(active()) finish("음성을 인식하지 못했어요. 다시 말해 주세요.");};
+  session.onerror=e=>{
+    if(!active()||e.error==="aborted") return;
+    finish(SPEECH_ERRORS[e.error]||"음성을 인식하지 못했어요. 다시 시도해 주세요.");
+  };
+  session.onend=()=>{
+    if(!active()) return;
+    if(!answered) status.textContent="음성을 인식하지 못했어요. 다시 말해 주세요.";
+    recognition=null;
+    setListening(false);
+    if(finished) celebrate(); // 마이크가 꺼진 뒤에 축하
+  };
+  recognition=session;
+  setListening(true);
+  status.textContent="마이크를 준비하고 있어요. 허용 창이 나오면 ‘허용’을 눌러 주세요.";
+  try{session.start();}
+  catch(e){recognition=null;setListening(false);status.textContent="마이크를 시작하지 못했어요. 다시 눌러 주세요.";}
+}
+$("speakButton").addEventListener("click",startSpeaking);
+$("calendarOpen").addEventListener("click",resetSpeaking);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&recognition) resetSpeaking();});
+$("english").addEventListener("click",()=>{if(recognition) resetSpeaking();});
 loadLog();
 if(sentences.length!==545) console.error("문장 수 확인 필요:",sentences.length);
 try{
