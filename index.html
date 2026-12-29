@@ -43,13 +43,33 @@ dialog::backdrop{background:#17203366}
 .actions #toggleEnglish,.actions #toggleMeaning{background:#d5f5ea;border-color:#9fc0f5}
 .actions #prev,.actions #next{background:#e9e2fb;border-color:#9fc0f5}
 .actions #toggleEnglish,.actions #toggleMeaning,.actions #prev,.actions #next{border-width:2px;padding:14px 12px}
+.cover{width:min(100% - 48px,480px);margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 0}
+.cover::before,.cover::after{content:"";flex:2}
+.cover::after{flex:3}
+.cover[hidden]{display:none}
+.cover-main{display:flex;flex-direction:column;align-items:center;margin-bottom:clamp(48px,16vh,136px)}
+.cover svg{width:76px;height:76px;margin-bottom:22px}
+.cover h1{font-size:clamp(28px,8vw,36px);line-height:1.35;word-break:keep-all}
+.cover p{margin:10px 0 0;color:var(--muted);font-size:15px;line-height:1.6;word-break:keep-all}
+.cover button{width:min(100%,260px);position:relative;top:clamp(10px,calc(20vh - 84px),100px);padding:15px 13px;font-size:17px;background:#426ee6;color:white}
 button:focus-visible{outline:3px solid #90a9ff;outline-offset:3px}
 .hint{text-align:center;margin-top:18px;line-height:1.6}
 @media(prefers-reduced-motion:no-preference){button{transition:transform .12s,filter .12s}button:active{transform:scale(.98)}}
 </style>
 </head>
 <body>
-<main>
+<div class="cover" id="cover">
+  <div class="cover-main">
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      <path d="M18 10h44a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H36L20 72V58h-2A12 12 0 0 1 6 46V22a12 12 0 0 1 12-12z" fill="#dce8fd" stroke="#6f97ee" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="#426ee6"><circle cx="26" cy="34" r="4.5"/><circle cx="40" cy="34" r="4.5"/><circle cx="54" cy="34" r="4.5"/></g>
+    </svg>
+    <h1>영어 한마디 🇺🇸</h1>
+    <p>매일 한 문장씩 즐겁게 영어 공부</p>
+  </div>
+  <button id="start" type="button">공부 시작하기</button>
+</div>
+<main id="study" hidden>
 <header>
   <div><h1>영어 한마디 🇺🇸</h1><div class="sub">매일 한 문장씩 즐겁게 영어 공부</div></div>
   <div class="counter" id="counter">545문장</div>
@@ -1265,6 +1285,11 @@ function speak(){
 }
 $("wordListen").addEventListener("click",()=>say(wordSpoken,$("wordStatus"),"단어 발음을 재생하고 있어요."));
 $("wordBox").addEventListener("close",stopSpeech);
+$("start").addEventListener("click",()=>{
+  $("cover").hidden=true;
+  $("study").hidden=false;
+  window.scrollTo(0,0);
+});
 $("listen").addEventListener("click",speak);
 let audioContext;
 function playTick(){
