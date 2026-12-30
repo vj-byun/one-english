@@ -2930,7 +2930,7 @@ function openStudy(){
   recordView();
 }
 $("start").addEventListener("click",()=>{
-  tapSound();
+  tapSound(true);
   topic=null;
   if(!firstStart) pickRandom();
   firstStart=false;
@@ -2957,7 +2957,7 @@ TOPICS.forEach(({name,numbers},index)=>{
   button.addEventListener("click",()=>{tapSound();openTopic(index);});
   $("topicList").append(button);
 });
-$("topicStart").addEventListener("click",()=>{tapSound();showScreen("menu");});
+$("topicStart").addEventListener("click",()=>{tapSound(true);showScreen("menu");});
 $("topicBack").addEventListener("click",()=>showScreen("menu"));
 $("menuHome").addEventListener("click",()=>{tapSound();showScreen("cover");});
 $("homeButton").addEventListener("click",()=>{tapSound();showScreen("cover");});
@@ -2965,28 +2965,34 @@ $("explainToggle").addEventListener("click",()=>{tapSound();explainOpen=!explain
 $("listen").addEventListener("click",speak);
 let audioContext;
 // 버튼의 틱 소리: 소리가 안 나도 버튼 기능은 계속됨
-function tapSound(){
-  try{playTick();}catch(e){}
+// cover: 앞 표지의 두 버튼 (꺼져 있던 소리 장치를 먼저 깨움, 틱 크기는 안쪽과 같음)
+function tapSound(cover){
+  try{playTick(cover);}catch(e){}
 }
-function playTick(){
+function playTick(cover){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass) return;
   audioContext??=new AudioContextClass();
-  if(audioContext.state==="running"){beep(0);return;}
+  if(audioContext.state==="running"){tick(0,cover);return;}
   // 첫 터치처럼 소리 장치가 아직 꺼져 있으면, 켜진 뒤 잠깐 기다렸다가 재생 (앞부분이 잘리지 않게)
-  audioContext.resume()?.then(()=>beep(0.08)).catch(()=>{});
+  audioContext.resume()?.then(()=>tick(0.08,cover)).catch(()=>{});
 }
-function beep(delay){
+function tick(delay,cover){
+  if(!cover){beep(delay,1600,0.25,0.05);return;}
+  beep(delay,200,0.003,0.2);        // 거의 안 들리는 소리로 장치를 깨움
+  beep(delay+0.15,1600,0.25,0.05);  // 그다음에 틱
+}
+function beep(delay,frequency,level,length){
   const now=audioContext.currentTime+delay;
   const tone=audioContext.createOscillator();
   const volume=audioContext.createGain();
   tone.type="triangle";
-  tone.frequency.value=1600;
-  volume.gain.setValueAtTime(0.25,now);
-  volume.gain.exponentialRampToValueAtTime(0.001,now+0.05);
+  tone.frequency.value=frequency;
+  volume.gain.setValueAtTime(level,now);
+  volume.gain.exponentialRampToValueAtTime(0.001,now+length);
   tone.connect(volume).connect(audioContext.destination);
   tone.start(now);
-  tone.stop(now+0.06);
+  tone.stop(now+length+0.01);
 }
 function setupToggle(buttonId,targetIds,name){
   let hidden=false;
@@ -3151,9 +3157,10 @@ function clearRecords(){
   renderReviewBar();
 }
 $("resetOpen").addEventListener("click",()=>{tapSound();$("resetBox").showModal();});
-$("resetCancel").addEventListener("click",()=>$("resetBox").close());
+$("resetCancel").addEventListener("click",()=>{tapSound();$("resetBox").close();});
 $("resetBox").addEventListener("click",e=>{if(e.target===$("resetBox")) $("resetBox").close();});
 $("resetOk").addEventListener("click",()=>{
+  tapSound();
   $("resetBox").close();
   try{localStorage.removeItem(LOG_KEY);localStorage.removeItem(DONE_KEY);storageOk=true;}
   catch(e){$("calStatus").textContent="기록을 삭제하지 못했어요.";return;}
