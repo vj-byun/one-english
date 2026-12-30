@@ -2972,8 +2972,12 @@ function playTick(){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass) return;
   audioContext??=new AudioContextClass();
-  audioContext.resume()?.catch(()=>{});
-  const now=audioContext.currentTime;
+  if(audioContext.state==="running"){beep(0);return;}
+  // 첫 터치처럼 소리 장치가 아직 꺼져 있으면, 켜진 뒤 잠깐 기다렸다가 재생 (앞부분이 잘리지 않게)
+  audioContext.resume()?.then(()=>beep(0.08)).catch(()=>{});
+}
+function beep(delay){
+  const now=audioContext.currentTime+delay;
   const tone=audioContext.createOscillator();
   const volume=audioContext.createGain();
   tone.type="triangle";
@@ -3146,7 +3150,7 @@ function clearRecords(){
   reviewSet=null;
   renderReviewBar();
 }
-$("resetOpen").addEventListener("click",()=>$("resetBox").showModal());
+$("resetOpen").addEventListener("click",()=>{tapSound();$("resetBox").showModal();});
 $("resetCancel").addEventListener("click",()=>$("resetBox").close());
 $("resetBox").addEventListener("click",e=>{if(e.target===$("resetBox")) $("resetBox").close();});
 $("resetOk").addEventListener("click",()=>{
@@ -3181,7 +3185,7 @@ function shiftMonth(step){
 }
 $("calPrev").addEventListener("click",()=>shiftMonth(-1));
 $("calNext").addEventListener("click",()=>shiftMonth(1));
-$("calClose").addEventListener("click",()=>$("calendarBox").close());
+$("calClose").addEventListener("click",()=>{tapSound();$("calendarBox").close();});
 $("calendarBox").addEventListener("click",e=>{if(e.target===$("calendarBox")) $("calendarBox").close();});
 $("toggleEnglish").addEventListener("click",recordView);
 // 다른 날 앱으로 돌아와 문장을 다시 보면 그 날짜에 기록
