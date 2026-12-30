@@ -2930,6 +2930,7 @@ function openStudy(){
   recordView();
 }
 $("start").addEventListener("click",()=>{
+  tapSound();
   topic=null;
   if(!firstStart) pickRandom();
   firstStart=false;
@@ -2953,21 +2954,25 @@ TOPICS.forEach(({name,numbers},index)=>{
   const count=document.createElement("small");
   count.textContent=`${numbers.length}문장`;
   button.append(label,count);
-  button.addEventListener("click",()=>openTopic(index));
+  button.addEventListener("click",()=>{tapSound();openTopic(index);});
   $("topicList").append(button);
 });
-$("topicStart").addEventListener("click",()=>showScreen("menu"));
+$("topicStart").addEventListener("click",()=>{tapSound();showScreen("menu");});
 $("topicBack").addEventListener("click",()=>showScreen("menu"));
-$("menuHome").addEventListener("click",()=>showScreen("cover"));
-$("homeButton").addEventListener("click",()=>showScreen("cover"));
-$("explainToggle").addEventListener("click",()=>{explainOpen=!explainOpen;renderExplanation();});
+$("menuHome").addEventListener("click",()=>{tapSound();showScreen("cover");});
+$("homeButton").addEventListener("click",()=>{tapSound();showScreen("cover");});
+$("explainToggle").addEventListener("click",()=>{tapSound();explainOpen=!explainOpen;renderExplanation();});
 $("listen").addEventListener("click",speak);
 let audioContext;
+// 버튼의 틱 소리: 소리가 안 나도 버튼 기능은 계속됨
+function tapSound(){
+  try{playTick();}catch(e){}
+}
 function playTick(){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass) return;
   audioContext??=new AudioContextClass();
-  audioContext.resume();
+  audioContext.resume()?.catch(()=>{});
   const now=audioContext.currentTime;
   const tone=audioContext.createOscillator();
   const volume=audioContext.createGain();
@@ -3159,6 +3164,7 @@ window.addEventListener("storage",e=>{
   if($("calendarBox").open) renderCalendar();
 });
 $("calendarOpen").addEventListener("click",()=>{
+  tapSound();
   stopSpeech();
   loadLog();
   const now=new Date();
@@ -3238,6 +3244,14 @@ function celebrate(){
 // 말하기: 발음 평가가 아니라 음성이 인식된 횟수만 셈
 const practiceCount={}; // 문장 번호별 말하기 횟수 (앱을 다시 열면 0부터)
 let recognition=null;
+let cancelSession=null; // 지금 듣는 중인 말하기를 취소하는 함수
+let keptProgress=null; // 100%에서 새로 시작했다가 인식 없이 끝나면 되돌릴 진행률
+function restoreProgress(){
+  if(!keptProgress) return;
+  practiceCount[keptProgress.number]=keptProgress.count;
+  keptProgress=null;
+  renderPractice();
+}
 // 완료 횟수(0→100% 한 번이 1회): {"문장 번호": 횟수}
 const DONE_KEY="englishOneLineSpeakDone";
 const MAX_DONE=3;
@@ -3285,6 +3299,7 @@ function resetSpeaking(){
   const old=recognition;
   recognition=null;
   old?.abort();
+  restoreProgress();
   clearParty();
   setListening(false);
   $("speakStatus").textContent="";
@@ -3299,7 +3314,7 @@ const SPEECH_ERRORS={
   "language-not-supported":"이 기기에서는 영어 음성 인식을 지원하지 않아요."
 };
 function startSpeaking(){
-  if(recognition){recognition.stop();return;}
+  if(recognition){cancelSession();return;}
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   stopSpeech();
   resetSpeaking();
@@ -3309,7 +3324,7 @@ function startSpeaking(){
   if(doneOf()>=MAX_DONE){status.textContent="이 문장은 3번 모두 완료했어요. ‘다음 문장’을 눌러 넘어가세요.";return;}
   prepareAudio(); // 버튼을 누른 순간에 소리를 준비해야 축하 소리가 재생됨
   // 100%에서 다시 누르면 새 연습 시작
-  if(practiceCount[current+1]>=STEPS){practiceCount[current+1]=0;renderPractice();}
+  if(practiceCount[current+1]>=STEPS){keptProgress={number:current+1,count:practiceCount[current+1]};practiceCount[current+1]=0;renderPractice();}
   const session=new Recognition();
   session.lang="en-US";
   session.interimResults=false;
@@ -3317,7 +3332,16 @@ function startSpeaking(){
   let answered=false;
   let finished=false;
   const active=()=>recognition===session;
+  let counted=false;
   const finish=message=>{answered=true;status.textContent=message;};
+  // 말하기 상태를 끝내고 버튼을 ‘말하기’로 되돌림 (이후에 늦게 온 결과는 무시됨)
+  const end=()=>{
+    recognition=null;
+    setListening(false);
+    if(!counted) restoreProgress();
+    if(finished) celebrate(); // 마이크가 꺼진 뒤에 축하
+  };
+  const abort=()=>{try{session.abort();}catch(e){}};
   session.onstart=()=>{if(active()) status.textContent="듣고 있어요. 지금 영어 문장을 말해 주세요.";};
   session.onresult=e=>{
     if(!active()) return;
@@ -3326,26 +3350,33 @@ function startSpeaking(){
     finish("음성이 인식됐어요. 발음이 맞는지는 평가하지 않아요.");
     const before=practiceCount[current+1]||0;
     practiceCount[current+1]=Math.min(before+1,STEPS);
+    counted=true;
+    keptProgress=null;
     if(before===STEPS-1){addDone(); finished=doneOf()===MAX_DONE;} // 100%에 도달한 순간에만 1회 추가
     renderPractice();
   };
   session.onnomatch=()=>{if(active()) finish("음성을 인식하지 못했어요. 다시 말해 주세요.");};
   session.onerror=e=>{
-    if(!active()||e.error==="aborted") return;
+    if(!active()) return;
     finish(SPEECH_ERRORS[e.error]||"음성을 인식하지 못했어요. 다시 시도해 주세요.");
+    end(); // 권한 거부 등: 종료 신호를 기다리지 않고 바로 되돌림
+    abort();
   };
   session.onend=()=>{
     if(!active()) return;
     if(!answered) status.textContent="음성을 인식하지 못했어요. 다시 말해 주세요.";
-    recognition=null;
-    setListening(false);
-    if(finished) celebrate(); // 마이크가 꺼진 뒤에 축하
+    end();
+  };
+  cancelSession=()=>{
+    end();
+    abort();
+    if(!counted) status.textContent="말하기를 취소했어요.";
   };
   recognition=session;
   setListening(true);
   status.textContent="마이크를 준비하고 있어요. 허용 창이 나오면 ‘허용’을 눌러 주세요.";
   try{session.start();}
-  catch(e){recognition=null;setListening(false);status.textContent="마이크를 시작하지 못했어요. 다시 눌러 주세요.";}
+  catch(e){end();status.textContent="마이크를 시작하지 못했어요. 다시 눌러 주세요.";}
 }
 $("speakButton").addEventListener("click",startSpeaking);
 $("calendarOpen").addEventListener("click",resetSpeaking);
